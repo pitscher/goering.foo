@@ -5,22 +5,23 @@
      comment. Updated is what `date '+%Y-%m-%d %H:%M'` prints, never a guess. Phase is one
      of: setup, design, tech brief, work <slug>: build | review | pr. -->
 
-Updated: 2026-12-26 22:00 by main session
-Phase: work deploy-workflow: review
+Updated: 2026-12-26 22:02 by main session
+Phase: work deploy-workflow: pr
 Branch: ci/deploy-workflow
 
 ## Just done
 
-- Built: all seven checks of the work note, the gate is green at e074f07. What only GitHub can show, the first run shows.
+- Built: all seven checks of the work note. What only GitHub can show, the first run shows.
+- Review round 1: PASS, no finding, three notes.
 
 ## In progress
 
 - Work note: `tmp/work-deploy-workflow.md`
-- Open findings: `tmp/review-ci-deploy-workflow.md`, none yet
+- Open findings: `tmp/review-ci-deploy-workflow.md`, none
 
 ## Next
 
-- `/work step 4: review round 1 on main..HEAD`
+- You do the steps in `docs/tech-brief.md`, Setup by the owner, test locally (steps in the pull request), merge, then `/where`; a change first: `/work <what>`
 
 ## Open questions for the owner
 
