@@ -33,6 +33,7 @@ const current = (link: string) => (link === path ? "page" : undefined);
         <a class="logo" href="/" aria-label="goering.foo, start page">
           <Logo />
         </a>
+        <slot name="control" />
         <ThemePicker />
       </div>
     </header>

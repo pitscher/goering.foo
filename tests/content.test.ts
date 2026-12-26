@@ -1,5 +1,6 @@
 // Tests of the content files: what the gate refuses in them beyond what YAML and Astro refuse
-// anyway, and how the list and a text reach the page. No test counts on the owner's words or tools.
+// anyway, and how the list, a text and the effect reach the pages. No test counts on the owner's
+// words, tools or effect.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { cpSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -19,12 +20,14 @@ for (const path of [
 ])
   cpSync(path, join(site, path), { recursive: true });
 
-/** Runs a script of package.json in the copy, whose content is the owner's but for these files. */
-function run(script: string, files: Record<string, string>) {
+/** Runs a script of package.json in the copy, whose content is the owner's but for these files.
+ * A file without a text is missing. */
+function run(script: string, files: Record<string, string | undefined>) {
   const content = join(site, "src/content");
   cpSync("src/content", content, { recursive: true });
   for (const [file, text] of Object.entries(files))
-    writeFileSync(join(content, file), text);
+    if (text === undefined) rmSync(join(content, file));
+    else writeFileSync(join(content, file), text);
   const { status, stdout, stderr } = spawnSync("npm", ["run", "-s", script], {
     cwd: site,
     encoding: "utf8",
@@ -64,6 +67,35 @@ test("the list and a text reach the page as they are written", () => {
   assert.ok(text.replace(/&#39;/g, "'").includes(words), text);
 });
 
+test("the effect snow puts its layers, its control and one script on the start page only", () => {
+  const scripts = () =>
+    [...page("index").matchAll(/<script\b.*?\ssrc="(.*?)"/g)].map(
+      ([, src]) => src,
+    );
+  /** How many layers and controls each page holds. */
+  const parts = () =>
+    ["index", "imprint", "privacy", "404"].map((name) => [
+      page(name).match(/class="flakes/g)?.length ?? 0,
+      page(name).match(/class="effect-switch/g)?.length ?? 0,
+    ]);
+  const none = [0, 0];
+
+  const snow = run("build", { "effects.yaml": "effect: snow\n" });
+  assert.equal(snow.status, 0, snow.output);
+  assert.deepEqual(parts(), [[2, 1], none, none, none]);
+  const withSnow = scripts();
+
+  const off = run("build", { "effects.yaml": "effect: off\n" });
+  assert.equal(off.status, 0, off.output);
+  assert.deepEqual(parts(), [none, none, none, none]);
+  const own = withSnow.filter((script) => !scripts().includes(script));
+  assert.equal(own.length, 1);
+  assert.deepEqual(
+    scripts(),
+    withSnow.filter((script) => script !== own[0]),
+  );
+});
+
 test("the build refuses a wrong value, a text of spaces and an id used twice", () => {
   const { status, output } = run("build", {
     "tools.yaml": `tools:
@@ -86,6 +118,14 @@ test("the build refuses an empty list", () => {
   const { status, output } = run("build", { "tools.yaml": "tools: []\n" });
   assert.notEqual(status, 0);
   assert.match(output, /tools: Too small/);
+});
+
+test("the build refuses a missing effects file and an unknown effect, and names the file", () => {
+  for (const text of [undefined, "effect: fireworks\n"]) {
+    const { status, output } = run("build", { "effects.yaml": text });
+    assert.notEqual(status, 0, output);
+    assert.match(output, /src\/content\/effects\.yaml/);
+  }
 });
 
 test("check:content refuses a text cut off at a # and a file without words", () => {

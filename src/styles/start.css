@@ -1,4 +1,5 @@
-/* The start page: the headline, the field and the list of the tools (docs/design-brief.md). */
+/* The start page: the headline, the field, the list of the tools, and the snow with its control
+   (docs/design-brief.md). */
 :root:not(.js) .scripted {
   display: none;
 }
@@ -278,5 +279,178 @@ a:hover .address {
 @media (forced-colors: active) {
   .row:not([aria-current]) {
     border-color: Canvas;
+  }
+}
+
+.snow,
+.effect-switch {
+  display: none;
+}
+
+/* The snow and its control show nowhere else: not in print, not with reduced motion. */
+@media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .snowing .snow {
+    --flake: light-dark(
+      color-mix(in srgb, var(--edge) 28%, transparent),
+      color-mix(in srgb, var(--edge) 38%, transparent)
+    );
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    display: block;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  /* Larger than the window, so that no corner of it is bare while a tilted layer falls. */
+  .flakes {
+    position: absolute;
+    inset: calc(-30vmax - 600px) -30vmax -30vmax;
+    rotate: -12deg;
+    animation: snowfall linear infinite;
+  }
+
+  .near {
+    background-image:
+      radial-gradient(circle at 41px 53px, var(--flake) 3px, transparent 4px),
+      radial-gradient(circle at 283px 211px, var(--flake) 3px, transparent 4px),
+      radial-gradient(circle at 157px 307px, var(--flake) 3px, transparent 4px),
+      radial-gradient(circle at 397px 449px, var(--flake) 3px, transparent 4px),
+      radial-gradient(circle at 229px 571px, var(--flake) 3px, transparent 4px);
+    background-size:
+      577px 600px,
+      487px 600px,
+      431px 600px,
+      673px 600px,
+      523px 600px;
+    animation-duration: 24s;
+  }
+
+  .far {
+    background-image:
+      radial-gradient(
+        circle at 61px 23px,
+        var(--flake) 1.5px,
+        transparent 2.5px
+      ),
+      radial-gradient(
+        circle at 211px 131px,
+        var(--flake) 1.5px,
+        transparent 2.5px
+      ),
+      radial-gradient(
+        circle at 107px 239px,
+        var(--flake) 1.5px,
+        transparent 2.5px
+      ),
+      radial-gradient(
+        circle at 19px 71px,
+        var(--flake) 1.5px,
+        transparent 2.5px
+      ),
+      radial-gradient(
+        circle at 163px 181px,
+        var(--flake) 1.5px,
+        transparent 2.5px
+      ),
+      radial-gradient(
+        circle at 331px 283px,
+        var(--flake) 1.5px,
+        transparent 2.5px
+      );
+    background-size:
+      311px 300px,
+      373px 300px,
+      419px 300px,
+      283px 300px,
+      347px 300px,
+      457px 300px;
+    animation-duration: 44s;
+  }
+
+  /* A flake right beside an edge would take the edge's contrast. */
+  .snowing .field,
+  .snowing [aria-current],
+  .snowing #tool-keys kbd {
+    box-shadow: 0 0 0 2px var(--ground);
+  }
+
+  .snowing .theme {
+    box-shadow:
+      inset 0 0 0 1px var(--divider),
+      0 0 0 2px var(--ground);
+  }
+
+  /* Ground colour under and around the focus ring: a gap, the ring and a rim of 2 px each. On top,
+     as the pressed theme button would cover the ring of the button to its left. */
+  .snowing :is(a, button):focus-visible,
+  .snowing .field:has(input:focus-visible) {
+    z-index: 1;
+    box-shadow: 0 0 0 6px var(--ground);
+  }
+
+  .snowing .theme [aria-pressed="true"]:focus-visible {
+    box-shadow:
+      inset 0 0 0 1px var(--edge),
+      0 0 0 6px var(--ground);
+  }
+
+  .effect-switch:not([hidden]) {
+    width: 40px;
+    height: 40px;
+    box-sizing: border-box;
+    margin: 0 16px 0 auto;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ground);
+    color: var(--quiet);
+    border: 1px solid var(--divider);
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .effect-switch svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .snowing .effect-switch svg + svg,
+  :root:not(.snowing) .effect-switch svg:first-child {
+    display: none;
+  }
+
+  @media (width < 1024px) {
+    .effect-switch:not([hidden]) {
+      width: 44px;
+      height: 44px;
+    }
+  }
+
+  @media (width < 720px) {
+    /* The top bar has no room left, so the control stands 12 px under it. */
+    .effect-switch:not([hidden]) {
+      position: absolute;
+      top: 81px;
+      right: var(--page-margin);
+      margin: 0;
+    }
+
+    .effect-switch svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* The headline stays centred and clear of the control: its 44 px and 4 px on both sides. */
+    .js:has(.effect-switch) .intro h1 {
+      padding-inline: 48px;
+    }
+  }
+}
+
+@keyframes snowfall {
+  to {
+    transform: translateY(600px);
   }
 }

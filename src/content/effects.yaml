@@ -1,0 +1,3 @@
+# The effect that runs behind the start page: off or snow.
+# How to switch it: docs/runbooks/switch-the-effects.md
+effect: snow

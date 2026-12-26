@@ -5,23 +5,24 @@
      comment. Updated is what `date '+%Y-%m-%d %H:%M'` prints, never a guess. Phase is one
      of: setup, design, tech brief, work <slug>: build | review | pr. -->
 
-Updated: 2026-12-26 23:09 by main session
-Phase: work deploy-workflow: pr
-Branch: main
+Updated: 2026-12-27 00:10 by main session
+Phase: work snow-effect: pr
+Branch: feat/snow-effect
 
 ## Just done
 
-- `deploy-workflow` is merged as b242245 (#1); `ci` is green at that commit.
-- The footer line of the tools is decided (`docs/product-brief.md`, Constraints). Pasta's change is made in Pasta's own repository.
+- The snow, its control, the effects file, the privacy sentence and the runbook are built: checks 1 to 7 met, the gate green.
+- Review round 1 on ebf077f..HEAD: PASS, 0 BLOCKING, 0 REMOVE, 0 QUESTION, 1 NOTE.
 
 ## In progress
 
-Nothing.
+- Work note: tmp/work-snow-effect.md
 
 ## Next
 
-- `/work <what>`: you name the next change.
+- You test locally (steps: the pull request of `feat/snow-effect`), merge, then `/where`; a change first: `/work <what>`.
 
 ## Open questions for the owner
 
-- The points in `docs/tech-brief.md`, Proposed by Claude, not decided: the work note of the change that needs one asks.
+- The look and the control of the snow were seen only in headless Chromium: your local test before the merge is the check by eye.
+- The points in `docs/tech-brief.md`, Proposed by Claude, not decided, that concern the fireworks and `auto`: the work note of that change asks.
