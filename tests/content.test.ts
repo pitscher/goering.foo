@@ -20,10 +20,8 @@ for (const path of [
 ])
   cpSync(path, join(site, path), { recursive: true });
 
-/**
- * Runs a script of package.json in the copy, whose content is the owner's but for these files:
- * one without a text is missing.
- */
+/** Runs a script of package.json in the copy, whose content is the owner's but for these files.
+ * A file without a text is missing. */
 function run(script: string, files: Record<string, string | undefined>) {
   const content = join(site, "src/content");
   cpSync("src/content", content, { recursive: true });
