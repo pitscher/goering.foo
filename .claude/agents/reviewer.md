@@ -33,7 +33,7 @@ And from this checklist, where the diff touches it:
 - response headers and the Content Security Policy: missing, weakened or bent for inline code;
 - a request the page sends to a third party: font, script, image, frame, form target;
 - markup, `robots.txt` or a header that keeps search engines off a page that must be indexed;
-- CI and (later) deploy workflows: an exposed secret, wider permissions, unchecked code that runs
+- CI and deploy workflows: an exposed secret, wider permissions, unchecked code that runs
   or deploys, an action or dependency that is unpinned or not needed;
 - a weakened or removed hook, guard, gate step or secret-scan rule, or a deleted test of one;
 - a page that departs from `docs/design-brief.md` or the masters in `docs/design/`;
