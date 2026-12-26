@@ -10,7 +10,8 @@
     "check:types": "ASTRO_TELEMETRY_DISABLED=1 astro check",
     "check:inline": "node scripts/check-inline.ts",
     "test": "node --test 'tests/*.test.ts'",
-    "check:content": "node scripts/check-content.ts"
+    "check:content": "node scripts/check-content.ts",
+    "check:live": "node scripts/check-live.ts"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
