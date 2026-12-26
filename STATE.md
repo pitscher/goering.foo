@@ -5,23 +5,24 @@
      comment. Updated is what `date '+%Y-%m-%d %H:%M'` prints, never a guess. Phase is one
      of: setup, design, tech brief, work <slug>: build | review | pr. -->
 
-Updated: 2026-12-26 21:30 by main session
-Phase: setup
-Branch: main
+Updated: 2026-12-26 21:51 by main session
+Phase: work deploy-workflow: build
+Branch: ci/deploy-workflow
 
 ## Just done
 
-- The start page, Imprint, Privacy and Not found are built. The gate and CI check them.
+- The platform facts are looked up, the work note is written and the Worker's name is settled: `goering-foo`.
 
 ## In progress
 
-- Nothing.
+- Work note: `tmp/work-deploy-workflow.md`
 
 ## Next
 
-- `/work add the deploy workflow and the check after it` (`docs/tech-brief.md`, Order of the work, 3). It needs the environment `production` and the Cloudflare settings from the owner (Setup by the owner, there).
+- `/work step 3: build the work note`
 
 ## Open questions for the owner
 
+- Before the merge of this change, which is the first deploy: the Worker `goering-foo` with the domain goering.foo, its token and the GitHub environment `production` (`docs/tech-brief.md`, Setup by the owner).
 - The points in `docs/tech-brief.md`, Proposed by Claude, not decided: the work note of the change that needs one asks.
 - Whether Pasta's footer should point to goering.foo.
