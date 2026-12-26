@@ -19,7 +19,7 @@ built after [docs/design-brief.md](docs/design-brief.md) and
 
 The page is built with Astro and needs Node 26. After `npm ci`, `npm start` builds it and serves
 it at <http://localhost:8787>. [docs/runbooks/](docs/runbooks/) holds short instructions: change
-the tools, change a text, update the dependencies.
+the tools, switch the effects, change a text, update the dependencies.
 
 goering.foo is developed with Claude Code. [docs/commands.md](docs/commands.md) explains the
 commands, the workflow and what is enforced.

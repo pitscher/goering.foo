@@ -22,7 +22,7 @@ goering.foo writes no log.
 
 ## Your browser
 
-goering.foo sets no cookie and runs no analytics, advertising or tracking. It stores only the theme you pick, and loads nothing from another site.
+goering.foo sets no cookie and runs no analytics, advertising or tracking. It stores only the theme you pick and whether you stopped an effect on the start page, and loads nothing from another site.
 
 ## The tools
 
