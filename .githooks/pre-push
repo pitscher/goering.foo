@@ -1,0 +1,51 @@
+#!/bin/bash
+# pre-push hook: a push to main may only change docs/, STATE.md and README.md. The commits
+# the remote does not have yet are scanned by gitleaks for secrets, and their messages may
+# carry no AI attribution.
+set -euo pipefail
+
+remote=$1
+empty_tree=$(git hash-object -t tree /dev/null)
+tips=()
+
+while read -r _ local_sha remote_ref remote_sha; do
+  # An all-zero id means the ref does not exist on that side: a new or a deleted branch.
+  [[ $local_sha =~ ^0+$ ]] || tips+=("$local_sha")
+  [[ $remote_ref == refs/heads/main ]] || continue
+  # With the empty tree as stand-in, creating or deleting main changes every file.
+  [[ $local_sha =~ ^0+$ ]] && local_sha=$empty_tree
+  [[ $remote_sha =~ ^0+$ ]] && remote_sha=$empty_tree
+  # The two end states are compared, as GitHub does for path filters on a push.
+  # --no-renames: a file moved into docs/ must still be listed under its old path.
+  changed=$(git -c core.quotePath=false diff --no-renames --name-only "$remote_sha" "$local_sha") || {
+    echo "pre-push: cannot compare with main on the remote. Run 'git fetch', then push again." >&2
+    exit 1
+  }
+  blocked=$(grep -Ev '^(docs/|STATE\.md$|README\.md$)' <<<"$changed" || true)
+  if [[ -n $blocked ]]; then
+    {
+      echo "pre-push: push to main refused. Only docs/, STATE.md and README.md may change"
+      echo "on main directly. This push also changes:"
+      sed -n '1,10s/^/  /p' <<<"$blocked"
+      echo "Push a branch and open a pull request instead."
+    } >&2
+    exit 1
+  fi
+done
+
+[[ ${#tips[@]} -gt 0 ]] || exit 0
+scan=(--config .gitleaks.toml --ignore-gitleaks-allow --redact --no-banner --verbose --log-level warn)
+gitleaks git "${scan[@]}" --log-opts="-m ${tips[*]} --not --remotes=$remote"
+# The commit-msg hook removes these, but it does not run on a cherry-pick, a rebase or git am,
+# nor where the hooks were not active yet. A variable, not a pipe: with pipefail, a grep -q
+# that ends early would turn a match into a failure of the pipe.
+messages=$(git log --format=%B "${tips[@]}" --not --remotes="$remote")
+if LC_ALL=C grep -Eiq -e '^[^[:alnum:]]*co-authored-by:.*(claude|anthropic)' -e '^[^[:alnum:]]*claude-session:' -e 'claude\.ai/code/session_' \
+  -e '^[^[:alnum:]]*generated with \[?claude code\]?(\([^)]*\))?[^[:alnum:]]*$' <<<"$messages"; then
+  echo "pre-push: a commit message in this push carries AI attribution or a Claude session link. Reword that commit (git commit --amend, or git rebase with reword), then push again." >&2
+  exit 1
+fi
+git log --format=%B "${tips[@]}" --not --remotes="$remote" | gitleaks stdin "${scan[@]}" || {
+  echo "pre-push: a commit message in this push contains a secret (or gitleaks could not run)." >&2
+  exit 1
+}

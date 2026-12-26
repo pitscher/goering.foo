@@ -1,0 +1,63 @@
+#!/bin/bash
+# commit-msg hook: strips AI attribution lines, then refuses the commit when the message links
+# a Claude session, the subject is not a Conventional Commits subject or the message holds a
+# secret. The Bash guard runs this hook on a pull request title: the subject check is only here.
+set -u
+
+msg_file=$1
+tmp="$msg_file.strip.$$"
+trap 'rm -f "$tmp"' EXIT
+
+# LC_ALL=C: the emoji before "Generated with" is then handled as plain bytes.
+# Exit code 10 means "something was removed". A blank line after a removed line goes when one
+# already stands before it, and blank lines at the end go too.
+LC_ALL=C awk '
+  function flush(   i) { for (i = 1; i <= held; i++) print blank[i]; held = 0 }
+  {
+    line = tolower($0)
+    if (line ~ /^[ \t]*co-authored-by:.*(claude|anthropic)/ ||
+        line ~ /^[^a-z0-9]*generated with \[?claude code\]?(\([^)]*\))?[^a-z0-9]*$/ ||
+        line ~ /^[ \t]*claude-session:/) {
+      stripped = 1; gap = 1; next
+    }
+    if (line ~ /^[ \t\r]*$/) {
+      if (gap && held > 0) next
+      blank[++held] = $0; next
+    }
+    flush(); gap = 0; print
+  }
+  END { exit (stripped ? 10 : 0) }
+' "$msg_file" > "$tmp"
+
+case $? in
+  0)  ;;
+  10) cat "$tmp" > "$msg_file" ;;
+  *)  echo "commit-msg: attribution filter failed, commit aborted." >&2; exit 1 ;;
+esac
+
+# A session link in another shape (alone on a line, in a sentence, in the subject) is
+# refused, not removed: the line may hold more than the link.
+if LC_ALL=C grep -Eiq -e 'claude\.ai/code/session_' "$msg_file"; then
+  echo "commit-msg: the message links a Claude session (claude.ai/code/session_...). Remove the link. The rule is in CLAUDE.md (Git)." >&2
+  exit 1
+fi
+
+# The subject is the first line that is neither empty nor a comment; blanks at its end do
+# not count, git removes them. Exempt is what git writes itself, as in commitlint: merges,
+# reverts and the fixup, squash and amend markers.
+subject=$(LC_ALL=C awk '!/^#/ && !/^[ \t\r]*$/ { sub(/[ \t\r]+$/, ""); print; exit }' "$msg_file")
+types='feat|fix|docs|test|refactor|perf|build|ci|chore|style|revert'
+exempt='^(Merge (branch|branches|tag|commit|remote-tracking branch|pull request) |(Revert|Reapply) "|(fixup|squash|amend)! )'
+form="^($types)([(][a-z0-9./-]+[)])?: [^[:upper:][:space:]]"
+if ! [[ $subject =~ $exempt ]] && ! [[ $subject =~ $form && $subject != *. && ${#subject} -le 72 ]]; then
+  echo "commit-msg: subject \"$subject\" rejected. Write type(scope): subject in at most 72" \
+    "characters: the scope is optional, the subject starts in lower case and ends without a" \
+    "full stop. Types: ${types//|/, }. The rule is in CLAUDE.md (Git)." >&2
+  exit 1
+fi
+
+# No exec here: the EXIT trap above must still run.
+gitleaks stdin --config .gitleaks.toml --ignore-gitleaks-allow --redact --no-banner --verbose --log-level warn < "$msg_file" || {
+  echo "commit-msg: the commit message contains a secret (or gitleaks could not run). Commit aborted." >&2
+  exit 1
+}

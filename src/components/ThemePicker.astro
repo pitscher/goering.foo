@@ -1,0 +1,22 @@
+---
+// The theme picker of the top bar. Without JavaScript it shows System as pressed.
+import Icon from "./Icon.astro";
+
+const themes = [
+  { value: "system", label: "System" },
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+] as const;
+---
+
+<div class="theme" role="group" aria-label="Theme">
+  {themes.map(({ value, label }) => <button
+    type="button"
+    value={value}
+    aria-pressed={value === "system" ? "true" : "false"}
+  >
+    <Icon name={value} />
+    <span>{label}</span>
+  </button>)}
+</div>
+<script src="../scripts/theme-picker.ts"></script>

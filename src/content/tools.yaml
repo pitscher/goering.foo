@@ -1,0 +1,14 @@
+# The tools of goering.foo, in the order in which the start page lists them.
+# How to change them: docs/runbooks/change-the-tools.md
+tools:
+  - id: pasta
+    name: Pasta
+    description: Move text between devices.
+    address: https://pasta.goering.foo
+    state: open
+
+  - id: qrgen
+    name: QRGen
+    description: Generate and customize QR codes.
+    address: https://qrgen.goering.foo
+    state: planned

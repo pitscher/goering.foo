@@ -1,0 +1,30 @@
+# Dependabot: every month one pull request with the minor and patch updates of npm, one for each
+# major version, and one for GitHub Actions (docs/tech-brief.md, Updates).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      npm:
+        update-types: [minor, patch]
+    ignore:
+      # @astrojs/check does not accept TypeScript 7.
+      - dependency-name: typescript
+        versions: [">=7"]
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: build
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      github-actions:
+        patterns: ["*"]
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: build

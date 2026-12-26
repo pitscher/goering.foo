@@ -1,0 +1,285 @@
+/* Not found: the word "page" falls out of the headline into a heap (docs/design-brief.md). The
+   places are those of the artboards; what is in em follows from the type, a letter being 0.6em. */
+.drop {
+  --room: 176px;
+  /* From the first line of the headline down to the line the heap lies on. */
+  --depth: var(--room);
+  --hop: 5px;
+  position: relative;
+  isolation: isolate;
+  margin-bottom: 32px;
+  padding-bottom: var(--room);
+  border-bottom: 1px solid var(--divider);
+  font-size: 48px;
+  line-height: 56px;
+  font-weight: 700;
+}
+
+.drop h1 {
+  font: inherit;
+  text-wrap: wrap;
+}
+
+/* A screen reader still reads the word in its place. */
+.fallen {
+  opacity: 0;
+}
+
+.fall {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.fall span {
+  animation: 720ms var(--start) backwards;
+}
+
+.fall span:nth-child(1) {
+  --start: 700ms;
+}
+
+.fall span:nth-child(2) {
+  --start: 960ms;
+}
+
+.fall span:nth-child(3) {
+  --start: 600ms;
+}
+
+.fall span:nth-child(4) {
+  --start: 820ms;
+}
+
+.marks {
+  position: absolute;
+  top: 47px;
+  left: 7.2em;
+  width: 2.4em;
+  box-sizing: border-box;
+  padding: 0 0.06em;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  column-gap: 0.12em;
+}
+
+.marks span {
+  border-top: 5px solid light-dark(#c2255c, #ff9bb5);
+  animation-name: appear;
+  animation-duration: 200ms;
+  animation-delay: calc(var(--start) + 200ms);
+}
+
+.heap span {
+  position: absolute;
+  left: var(--left);
+  bottom: var(--bottom);
+  width: 0.6em;
+  transform: translate(0, 0) rotate(var(--turn));
+  animation-name: fall;
+}
+
+.heap span:nth-child(1) {
+  --from: 7.2em;
+  --left: 360.2px;
+  --bottom: -10.8px;
+  --turn: 39deg;
+}
+
+.heap span:nth-child(2) {
+  --from: 7.8em;
+  --left: 378px;
+  --bottom: 11.6px;
+  --turn: 30deg;
+  --hop: 3px;
+}
+
+.heap span:nth-child(3) {
+  --from: 8.4em;
+  --left: 389.7px;
+  --bottom: -15.7px;
+  --turn: -78deg;
+}
+
+.heap span:nth-child(4) {
+  --from: 9em;
+  --left: 431.2px;
+  --bottom: -10.6px;
+  --turn: 26deg;
+}
+
+@keyframes fall {
+  from {
+    transform: translate(
+        calc(var(--from) - var(--left)),
+        calc(var(--bottom) - var(--depth))
+      )
+      rotate(0deg);
+    animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33);
+  }
+
+  72% {
+    transform: translate(0, 0) rotate(var(--turn));
+    animation-timing-function: cubic-bezier(0.33, 0.67, 0.67, 1);
+  }
+
+  86% {
+    transform: translate(0, calc(-1 * var(--hop))) rotate(var(--turn));
+    animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Without the animations the word would fall again when the print preview closes. */
+@media print, (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .fall span {
+    animation-delay: 0s;
+    animation-duration: 0s;
+  }
+}
+
+.lead {
+  max-width: 720px;
+  margin-bottom: 24px;
+}
+
+.lead span {
+  display: inline-block;
+}
+
+.action {
+  width: fit-content;
+  height: 48px;
+  box-sizing: border-box;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--colour);
+  border: 1px solid var(--colour);
+  border-radius: 8px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.action,
+.action:hover {
+  --colour: var(--mint);
+  color: light-dark(#ffffff, #052e21);
+}
+
+.action:hover {
+  --colour: light-dark(#086a4d, #51d8a6);
+}
+
+.action:active {
+  --colour: light-dark(#0b5c44, #6ddcb3);
+}
+
+@media (width < 1024px) {
+  .drop {
+    --room: 128px;
+    --hop: 4px;
+    font-size: 32px;
+    line-height: 40px;
+  }
+
+  .marks {
+    top: 33px;
+  }
+
+  .marks span {
+    border-top-width: 4px;
+  }
+
+  .heap span:nth-child(1) {
+    --left: 240.2px;
+    --bottom: -8.5px;
+  }
+
+  .heap span:nth-child(2) {
+    --left: 252px;
+    --bottom: 6.4px;
+    --hop: 2px;
+  }
+
+  .heap span:nth-child(3) {
+    --left: 259.8px;
+    --bottom: -11.8px;
+  }
+
+  .heap span:nth-child(4) {
+    --left: 287.5px;
+    --bottom: -8.4px;
+  }
+}
+
+@media (width < 720px) {
+  .drop {
+    --room: 72px;
+    --depth: calc(var(--room) + 28px);
+    --hop: 3px;
+    font-size: 20px;
+    line-height: 28px;
+  }
+
+  /* Always two lines, as on the artboard: the word falls past the second one. */
+  .drop h1 {
+    max-width: 15em;
+  }
+
+  .marks {
+    top: 22px;
+  }
+
+  .marks span {
+    border-top-width: 3px;
+  }
+
+  .heap span:nth-child(1) {
+    --left: 150.1px;
+    --bottom: -6.8px;
+  }
+
+  .heap span:nth-child(2) {
+    --left: 157.5px;
+    --bottom: 2.5px;
+    --hop: 1px;
+  }
+
+  .heap span:nth-child(3) {
+    --left: 162.4px;
+    --bottom: -8.9px;
+  }
+
+  .heap span:nth-child(4) {
+    --left: 179.7px;
+    --bottom: -6.7px;
+  }
+
+  .action {
+    width: auto;
+  }
+}
+
+/* This mode paints the ground behind every text. The marks and the letters lie above the
+   headline's, and the letters have none of their own, which would cut the others off. */
+@media (forced-colors: active) {
+  .fall {
+    z-index: auto;
+  }
+
+  .heap {
+    color: CanvasText;
+    forced-color-adjust: none;
+  }
+}

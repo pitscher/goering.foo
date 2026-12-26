@@ -1,0 +1,73 @@
+---
+// The start page: one field with the list of the tools under it.
+import { getEntry } from "astro:content";
+import Icon from "../components/Icon.astro";
+import Page from "../layouts/Page.astro";
+import "../styles/start.css";
+
+const start = (await getEntry("start", "start"))?.data;
+if (!start) throw new Error("src/content/start.yaml is missing.");
+const list = (await getEntry("tools", "tools"))?.data.tools;
+if (!list) throw new Error("src/content/tools.yaml is missing.");
+
+// Every second part stood in square brackets: a key.
+const keyHint = start.key_hint.split(/\[(.+?)\]/);
+---
+
+<Page path="/" title={start.title} description={start.description}>
+  <div class="intro">
+    <h1>{start.headline}</h1>
+    <p>{start.lead}</p>
+  </div>
+  <div class="finder">
+    <label class="scripted" for="tool-name">
+      {start.label}
+    </label>
+    <div class="field scripted">
+      <input
+        id="tool-name"
+        type="text"
+        enterkeyhint="go"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        placeholder={start.placeholder}
+        aria-controls="tool-list"
+      />
+      <kbd aria-hidden="true">/</kbd>
+    </div>
+    <div class="results">
+      <ul id="tool-list" aria-label="Tools">
+        {list.map(({ name, description, address, state }) => {
+          const Row = state === "open" ? "a" : "div";
+          return <li>
+            <Row class="row" href={state === "open" ? address : undefined}>
+              <span class="name">{name}</span>
+              <span class="description">{description}</span>
+              {state === "open" && <kbd aria-hidden="true">Enter</kbd>}
+              <span class="meta">
+                <span class="address">{new URL(address).host}</span>
+                <span class="state">
+                  <Icon name={state} />
+                  {state}
+                </span>
+              </span>
+            </Row>
+          </li>;
+        })}
+      </ul>
+      <p
+        role="status"
+        data-none={start.no_match}
+        data-one={start.one_match}
+        data-many={start.matches}
+      ></p>
+    </div>
+    <p id="tool-keys" class="scripted">
+      {keyHint.map((part, index) =>
+        index % 2 ? <kbd>{part}</kbd> : part.trim() && <span>{part}</span>,
+      )}
+    </p>
+  </div>
+  <script src="../scripts/finder.ts"></script>
+</Page>

@@ -1,0 +1,3 @@
+# Search engines may read every page: people must find goering.foo.
+User-agent: *
+Allow: /

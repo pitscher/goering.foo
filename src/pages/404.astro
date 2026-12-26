@@ -1,0 +1,24 @@
+---
+// The page Not found: Cloudflare answers with it at every unknown address.
+import Page from "../layouts/Page.astro";
+import "../styles/not-found.css";
+---
+
+<Page title="goering.foo: Not found">
+  <div class="drop">
+    <h1>There is no <span class="fallen">page</span> at this address.</h1>
+    <div class="fall" aria-hidden="true">
+      <div class="marks">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <div class="heap">
+        <span>p</span><span>a</span><span>g</span><span>e</span>
+      </div>
+    </div>
+  </div>
+  <p class="lead">
+    <span>One word fell out of the line.</span>
+    <span>The page is not here either.</span>
+  </p>
+  <a class="action" href="/">Open the start page</a>
+</Page>

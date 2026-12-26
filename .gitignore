@@ -1,0 +1,26 @@
+# macOS and editors
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Secrets and local Wrangler state. Only the two example files may be committed.
+.dev.vars*
+.env*
+!.dev.vars.example
+!.env.example
+.wrangler/
+
+# Dependencies. /handover stages everything, so this must hold before the first install.
+node_modules/
+
+# Output of the build and of the tests
+dist/
+.astro/
+test-results/
+
+# Scratch files of the skills: command output, research notes, design drafts.
+tmp/
+
+# Personal Claude Code settings
+.claude/settings.local.json

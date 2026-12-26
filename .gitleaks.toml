@@ -1,0 +1,20 @@
+# Gitleaks configuration: the built-in default rules plus the two project rules the
+# defaults lack (Cloudflare's prefixed credential format, local secret files).
+# Never put a real value in this file: gitleaks does not scan its own config.
+title = "goering.foo gitleaks config"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "cloudflare-prefixed-credential"
+description = "Cloudflare credential in the prefixed format (cfk_, cfut_, cfat_, cfoat_)"
+regex = '''\b(cf(?:k|ut|at|oat)_[A-Za-z0-9._-]{30,})'''
+keywords = ["cfk_", "cfut_", "cfat_", "cfoat_"]
+
+[[rules]]
+id = "local-secret-file"
+description = "Local secret files (.dev.vars*, .env*) are never committed, except .dev.vars.example and .env.example"
+path = '''(?:^|/)\.(?:dev\.vars|env)[^/]*$'''
+[[rules.allowlists]]
+paths = ['''(?:^|/)\.(?:dev\.vars|env)\.example$''']

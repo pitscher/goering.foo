@@ -1,0 +1,59 @@
+---
+// The frame of every page: the head, the top bar and the footer.
+import "../styles/site.css";
+import Logo from "../assets/logo.svg";
+import ThemePicker from "../components/ThemePicker.astro";
+
+interface Props {
+  /** The page's address without the site, such as "/". Not found has none. */
+  path?: string;
+  title: string;
+  description?: string;
+}
+const { path, title, description } = Astro.props;
+const current = (link: string) => (link === path ? "page" : undefined);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    {path && <link rel="canonical" href={new URL(path, Astro.site)} />}
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script is:inline src="/theme.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="frame">
+        <a class="logo" href="/" aria-label="goering.foo, start page">
+          <Logo />
+        </a>
+        <ThemePicker />
+      </div>
+    </header>
+    <main class="frame">
+      <slot />
+    </main>
+    <footer>
+      <div class="frame">
+        <p>
+          <a class="site" href="/">goering.foo</a>,
+          <span
+            >tools by
+            <a class="site" href="https://goering.io">goering.io</a></span
+          >
+        </p>
+        <nav aria-label="Legal">
+          <a href="https://github.com/pitscher/goering.foo">Source on GitHub</a>
+          <a href="/imprint" aria-current={current("/imprint")}>Imprint</a>
+          <a href="/privacy" aria-current={current("/privacy")}>Privacy</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

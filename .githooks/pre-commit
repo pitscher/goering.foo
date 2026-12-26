@@ -1,0 +1,5 @@
+#!/bin/bash
+# pre-commit hook: refuses the commit when the staged changes contain a secret. It fails
+# closed: without gitleaks or .gitleaks.toml nothing can be committed. No quality check runs
+# here, so this hook stops a work-in-progress commit only when it contains a secret.
+exec gitleaks git --pre-commit --staged --config .gitleaks.toml --ignore-gitleaks-allow --redact --no-banner --verbose --log-level warn

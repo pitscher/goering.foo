@@ -1,0 +1,18 @@
+---
+// The page Imprint: its words are in src/content/imprint.md.
+import { getEntry, render } from "astro:content";
+import Page from "../layouts/Page.astro";
+import "../styles/text.css";
+
+const imprint = await getEntry("texts", "imprint");
+if (!imprint) throw new Error("src/content/imprint.md is missing.");
+const { title, headline } = imprint.data;
+const { Content } = await render(imprint);
+---
+
+<Page path="/imprint" title={title}>
+  <article>
+    <h1>{headline}</h1>
+    <Content />
+  </article>
+</Page>

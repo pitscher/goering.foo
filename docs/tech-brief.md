@@ -1,0 +1,110 @@
+# Tech brief
+
+Confirmed by the owner on 2026-12-25.
+
+Every fact about a tool or a platform was looked up on 2026-12-25; "measured" means a local test build of that day with Astro 7.5.3, Wrangler 4.177.0 and Node 26.11.1 on macOS.
+
+## Toolchain
+
+- The page is built with Astro as a fully static site, without an adapter. Why: the owner wants to manage the content easily, and the top bar and the footer exist once. Against the recommendation of plain HTML without a build. Source: https://developers.cloudflare.com/workers/framework-guides/web-apps/astro/.
+- npm and Node 26. Why: the tools share one toolchain; Astro 7.5.3 asks for Node 22.23.4 or later. Source: https://registry.npmjs.org/astro.
+- TypeScript stays on major 6. Why: `@astrojs/check` 0.9.12 does not accept 7. Source: https://registry.npmjs.org/@astrojs/check and https://github.com/withastro/astro/issues/17268.
+- Prettier with `prettier-plugin-astro` formats, `astro check` checks the types. Why: Biome's support for `.astro` files is experimental, and with its defaults five of six warnings on the test file were false (measured). Source: https://biomejs.dev/internals/language-support/.
+- Astro's telemetry and Wrangler's metrics are off in every script and workflow. Why: no usage data leaves the owner's machine or CI. Source: https://astro.build/telemetry/.
+
+## Content and runbooks
+
+- The tool list, the effects setting, the words of the start page, Imprint and Privacy are content files of their own. Why: the owner changes them without touching code.
+- The tool list, the setting and the start page's words are YAML, the two texts Markdown. Why: Astro reads both without another package, and a comment in a YAML file can explain a value. Source: https://docs.astro.build/en/guides/content-collections/.
+- Five runbooks in `docs/runbooks/`, one screen each: change the tools, switch the effects, change a text, undo a release, update the dependencies. Why: the owner asked for brief instructions. Each comes with the change that makes it true.
+- The owner may commit content files straight to main on github.com, also from the phone. Everything else goes through a pull request, and so does everything Claude does outside the docs. Why: a small edit needs no review, and a red check still stops the deploy. `CLAUDE.md` (Git) takes the rule over with the first build; `.githooks/pre-push` stays as it is.
+- The build fails on a content file with a missing or unknown value. The gate adds what Astro lets through: a tool without an id, two tools with one id, an empty or missing list, an address that does not start with `https://`, a text that YAML cuts off at ` #`, and a Markdown file without words. Why: all of these built without an error (measured).
+- The page gives the tools an explicit order. Why: a collection does not keep the order of its file. Source: https://docs.astro.build/en/guides/content-collections/.
+- Astro's smart punctuation is off for Markdown. Why: the words reach the page as they are written. Source: https://docs.astro.build/en/guides/markdown-content/.
+
+## Page
+
+- No inline script, no inline style and no `style` attribute; the Content Security Policy allows only goering.foo itself. `vite.build.assetsInlineLimit` is 0, and the gate searches the built pages for all three. Why: Astro's defaults put small scripts and styles into the HTML, where a strict policy blocks them (measured); code highlighting, `define:vars`, the `<Font>` component, `transition:*` and aligned Markdown tables do the same and are not used. Source: https://docs.astro.build/en/guides/client-side-scripts/.
+- `public/_headers` sets the policy, `Referrer-Policy: no-referrer` and `nosniff`, and lets browsers keep files with a hash in their name. There is no HSTS header. Why: browsers already open every `.foo` address over HTTPS only. Source: https://developers.cloudflare.com/workers/static-assets/headers/ and https://raw.githubusercontent.com/chromium/chromium/main/net/http/transport_security_state_static.json.
+- The script that sets the theme is a file of its own in `public/`, loaded in the head before the styles. Why: the page must not flash in the wrong theme. Source: https://docs.astro.build/en/guides/client-side-scripts/.
+- The addresses are `/imprint` and `/privacy`, without a slash at the end: `build.format` is `file`. Why: with Astro's default Cloudflare redirects `/imprint` to `/imprint/` (measured). Source: https://developers.cloudflare.com/workers/static-assets/routing/advanced/html-handling/.
+- `compressHTML` is `true`. Why: Astro 7's default drops the space between words and a link on separate lines (measured). Source: https://docs.astro.build/en/guides/upgrade-to/v7/.
+- `robots.txt` allows everything, and every page names its own address as canonical, except Not found, which names none; there is no sitemap. Why: search engines must find the page, four pages need no map, and Not found answers at every unknown address and has none of its own.
+- The layout switches at Pasta's widths, 1024 and 720 px, and the page stays usable at 320 px. Why: the tools share one look, and WCAG 1.4.10 asks for 320 px. Source: https://www.w3.org/TR/WCAG22/.
+- Under 362 px the top bar shrinks to one row and the footer to the two rows of the phone artboard, with smaller text and gaps, so that no row wraps. Why: the owner's decision, against the recommendation to wrap them; smaller touch targets, and text that a visitor enlarges can be cut off there, are accepted.
+- Key caps and the key hint show on `(hover: hover) and (pointer: fine)`. Why: no media feature can detect a keyboard, so a mouse stands for it. Source: https://drafts.csswg.org/mediaqueries-5/.
+- In forced colours real borders and outlines replace every edge drawn as `box-shadow` and the four marks of the Not found page. Why: that mode removes shadows and replaces colours. Source: https://drafts.csswg.org/css-color-adjust-1/.
+- Without JavaScript the theme picker shows as drawn and does nothing. Why: as Pasta has it (`docs/design-brief.md`, Pages).
+- Enter opens the selected tool also when nothing has the focus; on a focused link or button it does what that link or button does. Typing finds any part of a name, in upper or lower case. Why: the drawn Enter key suggests it.
+- `/` puts the cursor in the field from anywhere on the page, a deliberate exception to WCAG 2.1.4 (level A), which asks for a way to turn off or remap a one-character shortcut. Why: by accident it only moves the cursor. Source: https://www.w3.org/WAI/WCAG22/Understanding/character-key-shortcuts.html.
+- `Source on GitHub` stays in the footer. Why: the repository is public before the page is (Release).
+
+## Effects
+
+- One setting with the values `off`, `snow`, `fireworks` and `auto`; the two effects never run together. Why: the phone has a place for one control.
+- `auto` shows snow from 1 December to 6 January, and in its place fireworks on 31 December and 1 January, by the visitor's own clock. Why: the page is static, so the browser compares the date.
+- To see an effect out of season, the owner sets it in the content file locally. Why: no address parameter is needed.
+
+## Tests and gate
+
+- `scripts/check.sh` stays the one gate, locally and in CI: format, types, content, build, the search for inline code, tests. Why: "tested successfully" keeps one meaning.
+- All tests run with Node's own test runner. Why: Node 26 runs TypeScript files directly, so no test framework is needed (measured). Source: https://nodejs.org/api/typescript.html.
+- No browser runs in the gate. Why: the owner's decision for a lean setup, and installing browsers in CI can stall on a slow mirror. Source: https://github.com/actions/runner-images/issues/14823.
+- The tests ask the built site behind Wrangler over HTTP: addresses, status codes, headers, caching, and whether every address of its own that a page names is there. Why: `astro preview` applies neither the headers nor the policy (measured).
+- The content files are tested for the project's own rules, not for what YAML, Astro and its schema library refuse anyway. Why: every case that needs a build costs about a second.
+- No test covers the look of the pages or their scripts: the field, the keys, the theme picker, later the effects' control. The owner checks by eye in the local test what a change can affect. Firefox and Safari are not tested. Why: the owner's decision, against the recommendation of a small test in an emulated page. It is accepted that nothing turns red when an update breaks one of them.
+- CI is one workflow with one job, `check`: first it scans the history for secrets, then it runs the gate. It stops after 5 minutes. Why: every download is a chance to stall, and a stalled one must not hold a run for long.
+- One command builds the site and serves it on the owner's machine with the real headers; other devices are simulated in the browser's developer tools. No test on a real phone. Why: the owner's decision, against the recommendation: the simulation is enough. It shows neither a phone's speed nor Safari. Source: https://developer.chrome.com/docs/devtools/device-mode.
+- `npm audit` is not part of the gate. Why: a new advisory would turn the gate red, and so stop a deploy, without a change of ours.
+
+## Release
+
+- Production is the only environment. Every push to main deploys goering.foo, except one that touches only `docs/`, `STATE.md` or `README.md`. Why: the owner's decision, against the recommendation of a DEV.
+- The deploy job needs the green check of the same commit, runs one at a time and never puts an older commit over a newer one. Why: a rerun of an old run would deploy its old commit. Source: https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs.
+- After the deploy a job without secrets compares the live pages, their headers and the 404 page with the build. Why: zone settings of Cloudflare can change a page, and that shows only on the real address.
+- Hosting is a Cloudflare Worker of static files without code. Its `workers.dev` address, its preview addresses and its logs are off. Why: requests to static files are free and unlimited, and the page has one address. Source: https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/ and https://developers.cloudflare.com/workers/wrangler/configuration/.
+- Wrangler deploys, not Cloudflare's newer `cf`. Why: `cf build` 1.4.0 produces no output for a static Astro site without an adapter, and a local check with the real headers needs an experimental option (measured). Cloudflare recommends `cf` since 2026-12-08; `cf migrate` converts the configuration later. Source: https://developers.cloudflare.com/changelog/post/2026-12-08-general-availability/ and https://developers.cloudflare.com/cf/wrangler/.
+- The deploy token has the role `Editor` on this one Worker. The owner creates the Worker and enters the domain in the Cloudflare dashboard; `wrangler.jsonc` names no route. Why: a deploy can touch nothing else, and a token for one Worker can neither create it nor change its domain. Source: https://developers.cloudflare.com/workers/authorization/workers/.
+- The token and the account id are secrets of the GitHub environment `production`, which only main may use, and only the deploy step gets them. Why: no other branch and no pull request can read them. On the Free plan this needs a public repository. Source: https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments.
+- The repository is public before the first deploy. Why: the footer's link works from the first day.
+- main is protected against force pushes and deletion, and against nothing else. Why: the owner's direct edits and the docs commits keep working, and a red commit does not go live. Source: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets.
+- To undo a release, the owner rolls back in the Cloudflare dashboard at once and then reverts the commit. Why: the next deploy replaces a rollback; the last 100 versions are kept. Source: https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/.
+- `www.goering.foo` redirects to `goering.foo` through one DNS record and one redirect rule in the dashboard. Why: today it leads nowhere, and `_redirects` cannot do it. Source: https://developers.cloudflare.com/rules/url-forwarding/ and https://developers.cloudflare.com/workers/static-assets/redirects/.
+
+## Updates
+
+- Dependabot opens one pull request a month with all minor and patch updates, one for each major version, and one for a security fix as soon as it is known; TypeScript 7 is ignored. The owner merges when the checks are green, a pull request for npm packages after one look at the pages on their machine, and the merge deploys. Why: no test sees a page that an update has broken; Wrangler had 51 releases in the last three months, Astro 22. Source: https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference.
+- The runbook covers the monthly pull request, a new major of Astro (`npx @astrojs/upgrade`) and Node. Why: Dependabot does not update Node. Source: https://docs.astro.build/en/upgrade-astro/.
+- `package.json` overrides two dependencies of svgo, `css-select` and `css-what`, until svgo asks for the fixed versions itself. Why: `npm audit` reports the versions that svgo asks for; Astro installs svgo, but this site never loads it, and npm's own fix would put Astro back to 5.15.9 (measured 2026-12-26). Source: https://github.com/svg/svgo/pull/2357.
+
+## Order of the work
+
+1. Astro setup with the gate, and the start page.
+2. Imprint, Privacy and Not found.
+3. The deploy workflow and the check after it. goering.foo goes live here.
+4. Snow. With it the privacy text also names the stopped effect that the browser remembers.
+5. Fireworks.
+
+## Setup by the owner
+
+- GitHub: the two rules for main, the dependency graph, Dependabot alerts and security updates, push protection, and approval of workflow runs for all outside contributors. Source: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-security-and-analysis-settings-for-your-repository.
+- GitHub, with the deploy workflow: the environment `production`, limited to main, with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+- Cloudflare, before going live: AI training on "Disallow AI Training", never on "Block". Why: "Block" also stops Googlebot and Bingbot. Source: https://blog.cloudflare.com/accountable-mixed-use-ai-crawlers/.
+- Cloudflare, before going live: Bot Fight Mode and Web Analytics off. Why: both put a script into the pages, and Bot Fight Mode sets a cookie. Source: https://developers.cloudflare.com/bots/get-started/bot-fight-mode/ and https://developers.cloudflare.com/web-analytics/faq/.
+- Network Error Logging stays on, and the privacy text names it. The browser reports a failed page load to Cloudflare. Source: https://developers.cloudflare.com/network-error-logging/reference/.
+
+## Proposed by Claude, not decided
+
+The owner has not seen these. The work note of the change that needs one puts it to the owner.
+
+- The gap between the focus ring and a control without a ring of its own is filled with the ground colour, so that no flake or burst passes there.
+- Under 362 px the effects' control finds its place in the row it stands in without a second row.
+- Between the drawn widths, a burst takes the places and sizes of the nearest layout: phone under 720 px, tablet under 1024 px, desktop above.
+- The rule that turns a date into the effect of `auto` is a function of its own that takes the date, so that Node's test runner checks its days all year.
+
+## Open questions and risks
+
+- Does a token for one Worker deploy a site whose domain stands only in the dashboard? The docs say so; the first deploy shows it. The fallback is Cloudflare's template "Edit Cloudflare Workers", which could also change other Workers of the account.
+- Can the owner still commit on github.com with the two rules for main? The docs do not say it outright; the first edit shows it.
+- How the effects run on a real phone: seen on the live page only; `off` is the way back.
+- Are builds on macOS and in CI the same, byte for byte? Not tested, and not needed: the check after a deploy compares with the build of the same run.

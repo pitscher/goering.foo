@@ -1,0 +1,107 @@
+// Tests of the built site (dist/, so build first) behind Wrangler, which applies the real
+// headers. No test counts on the owner's words or tools.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { after, before, test } from "node:test";
+import { createTestHarness } from "wrangler";
+
+const pages = ["/", "/imprint", "/privacy"];
+const unknown = "/no/such/page";
+const live = "https://goering.foo";
+const server = createTestHarness({
+  workers: [{ configPath: "./wrangler.jsonc" }],
+});
+/** The answers at the addresses above and at every address of the site that they name. */
+const answers = new Map<
+  string,
+  { status: number; headers: Headers; text: string }
+>();
+
+before(async () => {
+  const { url: site } = await server.listen();
+  const paths = [...pages, unknown, "/robots.txt"];
+  // The loop also takes the paths that it adds.
+  for (const path of paths) {
+    if (answers.has(path)) continue;
+    // A redirect is an answer of its own: a page must name the final address.
+    const response = await fetch(new URL(path, site), { redirect: "manual" });
+    const { status, headers } = response;
+    const text = await response.text();
+    answers.set(path, { status, headers, text });
+    const type = headers.get("content-type") ?? "";
+    if (!/html|css/.test(type)) continue;
+    const named = type.includes("html")
+      ? /\s(?:href|src)="(.*?)"/g
+      : /url\("?(.*?)"?\)/g;
+    for (const [, address] of text.matchAll(named)) {
+      const { origin, pathname } = new URL(address, response.url);
+      if ([site.origin, live].includes(origin)) paths.push(pathname);
+    }
+  }
+});
+after(() => server.close());
+
+test("every address that the site names is there, without a redirect", () => {
+  for (const [path, { status }] of answers)
+    assert.equal(status, path === unknown ? 404 : 200, path);
+});
+
+test("an unknown address gets the page Not found", () => {
+  const { text } = answers.get(unknown)!;
+  assert.equal(text, readFileSync("dist/404.html", "utf8"));
+});
+
+test("search engines may read everything and find one address per page", () => {
+  const robots = answers.get("/robots.txt")!.text.replace(/^#.*\n/gm, "");
+  assert.equal(robots.trim(), "User-agent: *\nAllow: /");
+  const canonical = (path: string) =>
+    answers.get(path)!.text.match(/<link rel="canonical" href="(.*?)">/)?.[1];
+  for (const path of pages) assert.equal(canonical(path), live + path);
+  assert.equal(canonical(unknown), undefined);
+});
+
+test("every answer has the policy, names no referrer and forbids guessing the type", () => {
+  for (const [path, { headers }] of answers) {
+    assert.equal(
+      headers.get("content-security-policy"),
+      "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+      path,
+    );
+    assert.equal(headers.get("referrer-policy"), "no-referrer", path);
+    assert.equal(headers.get("x-content-type-options"), "nosniff", path);
+  }
+});
+
+test("browsers keep the files with a hash in their name, and only those", () => {
+  const paths = [...answers.keys()];
+  const hashed = paths.filter((path) => /\.[\w-]{8}\.\w+$/.test(path));
+  const kept = paths.filter(
+    (path) =>
+      answers.get(path)!.headers.get("cache-control") ===
+      "public, max-age=31536000, immutable",
+  );
+  assert.deepEqual(kept, hashed);
+  for (const type of ["css", "js", "woff2"])
+    assert.ok(
+      hashed.some((path) => path.endsWith(type)),
+      type,
+    );
+});
+
+test("the theme is set before the styles load, so that no page flashes", () => {
+  for (const path of [...pages, unknown])
+    assert.match(
+      answers.get(path)!.text.split('rel="stylesheet"')[0],
+      /<script src="\/theme\.js"><\/script>/,
+      path,
+    );
+});
+
+test("the footer keeps the space between its words and its link", () => {
+  for (const path of [...pages, unknown])
+    assert.match(
+      answers.get(path)!.text.replace(/<.*?>/g, ""),
+      /tools by\s+goering\.io/,
+      path,
+    );
+});

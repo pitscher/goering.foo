@@ -1,0 +1,8 @@
+# What Prettier leaves alone: prose, the design masters, the setup of Claude Code and generated files.
+*.md
+docs/
+.claude/
+package-lock.json
+
+# The owner edits these on github.com, where a line that Prettier would break must not turn the gate red.
+src/content/*.yaml

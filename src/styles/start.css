@@ -1,0 +1,282 @@
+/* The start page: the headline, the field and the list of the tools (docs/design-brief.md). */
+:root:not(.js) .scripted {
+  display: none;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.intro p {
+  max-width: 560px;
+}
+
+.finder {
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.finder label {
+  font-weight: 500;
+}
+
+.field {
+  height: 56px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+}
+
+.field:has(input:focus-visible) {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+}
+
+.field input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 20px;
+  background: transparent;
+  color: var(--text);
+  border: 0;
+  border-radius: 11px;
+  outline: none;
+  font: inherit;
+  font-size: 20px;
+  line-height: 28px;
+  font-variant-ligatures: none;
+}
+
+.field input::placeholder {
+  color: var(--quiet);
+  opacity: 1;
+}
+
+kbd {
+  height: 24px;
+  min-width: 24px;
+  box-sizing: border-box;
+  padding: 0 8px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.field kbd {
+  margin: 0 20px 0 12px;
+  color: var(--quiet);
+}
+
+/* The status line takes the list's place when no tool matches. */
+.results {
+  display: grid;
+}
+
+.results > * {
+  grid-area: 1 / 1;
+}
+
+.results ul {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+}
+
+/* An unmatched tool keeps its room under the others, so the list keeps its full height. */
+.results .unmatched {
+  order: 1;
+  visibility: hidden;
+}
+
+.results p {
+  padding: 10px 21px 0;
+}
+
+.results p:not(.no-match) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.row {
+  min-height: 64px;
+  box-sizing: border-box;
+  padding: 8px 20px;
+  display: grid;
+  grid-template-columns: 144px minmax(0, 1fr) 84px;
+  align-content: center;
+  align-items: center;
+  column-gap: 16px;
+  color: var(--quiet);
+  border: 1px solid transparent;
+  border-radius: 8px;
+}
+
+a.row {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.row[aria-current] {
+  background: var(--surface);
+  border-color: var(--edge);
+}
+
+.name {
+  font-weight: 700;
+}
+
+.meta {
+  display: contents;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.address {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: start;
+  white-space: nowrap;
+}
+
+a .address {
+  color: var(--quiet);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+a:hover .address {
+  color: var(--text);
+}
+
+.state {
+  grid-column: -2;
+  grid-row: 1 / span 2;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.state svg {
+  width: 16px;
+  height: 16px;
+}
+
+#tool-keys {
+  margin-top: 4px;
+  display: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  color: var(--quiet);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+@media (width < 720px) {
+  main {
+    gap: 24px;
+  }
+
+  .intro {
+    gap: 12px;
+  }
+
+  .field input {
+    padding: 0 16px;
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  .row {
+    padding: 12px 16px;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .results p {
+    padding-inline: 17px;
+  }
+
+  .description {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .meta {
+    grid-column: 1 / -1;
+    margin-top: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    column-gap: 16px;
+  }
+}
+
+/* No media feature detects a keyboard, so a mouse stands for it. */
+@media (hover: hover) and (pointer: fine) {
+  .field input {
+    padding-right: 0;
+  }
+
+  /* With the cursor in the field its key has done its job. */
+  .js
+    :is(.field:not(:has(input:focus)) kbd, #tool-keys kbd, [aria-current] kbd) {
+    display: inline-flex;
+  }
+
+  .js #tool-keys {
+    display: flex;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (width >= 720px) {
+  .row {
+    grid-template-columns: 144px minmax(0, 1fr) auto 84px;
+  }
+
+  .row kbd {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+}
+
+/* This mode draws a transparent border too, and every row would look selected. */
+@media (forced-colors: active) {
+  .row:not([aria-current]) {
+    border-color: Canvas;
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "model": "opus",
+  "effortLevel": "high",
+  "attribution": { "commit": "", "pr": "", "sessionUrl": false },
+  "permissions": {
+    "deny": [
+      "Read(.dev.vars*)",
+      "Edit(.dev.vars*)",
+      "Read(.env*)",
+      "Edit(.env*)",
+      "Read(**/*.pem)",
+      "Edit(**/*.pem)",
+      "Read(**/*.key)",
+      "Edit(**/*.key)",
+      "Edit(.gitleaksignore)",
+      "Bash(gh pr merge *)",
+      "Bash(gh auth token*)",
+      "Bash(*wrangler auth token*)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          { "type": "command", "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/session-start.sh", "args": [] }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/guard-bash.sh", "args": [], "onFailure": "block" }
+        ]
+      }
+    ]
+  }
+}

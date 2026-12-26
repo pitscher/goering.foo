@@ -1,0 +1,106 @@
+// Tests of the content files: what the gate refuses in them beyond what YAML and Astro refuse
+// anyway, and how the list and a text reach the page. No test counts on the owner's words or tools.
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { cpSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { test } from "node:test";
+import { stripVTControlCharacters } from "node:util";
+
+/** A copy of the site. It lies inside the repository, so that it finds node_modules. */
+const site = "test-results/site";
+rmSync(site, { recursive: true, force: true });
+for (const path of [
+  "src",
+  "public",
+  "scripts",
+  "package.json",
+  "astro.config.ts",
+])
+  cpSync(path, join(site, path), { recursive: true });
+
+/** Runs a script of package.json in the copy, whose content is the owner's but for these files. */
+function run(script: string, files: Record<string, string>) {
+  const content = join(site, "src/content");
+  cpSync("src/content", content, { recursive: true });
+  for (const [file, text] of Object.entries(files))
+    writeFileSync(join(content, file), text);
+  const { status, stdout, stderr } = spawnSync("npm", ["run", "-s", script], {
+    cwd: site,
+    encoding: "utf8",
+  });
+  // In CI the tools colour their output, which puts escape codes inside the messages.
+  return { status, output: stripVTControlCharacters(stdout + stderr) };
+}
+const page = (name: string) =>
+  readFileSync(join(site, `dist/${name}.html`), "utf8");
+
+test("the list and a text reach the page as they are written", () => {
+  const words = `"Plain" 'words' -- and it's --- all... said.`;
+  const { status, output } = run("build", {
+    "tools.yaml": `tools:
+  - { id: gist, name: Gist, description: A, address: https://gist.example, state: private }
+  - { id: beacon, name: Beacon, description: B, address: https://beacon.example, state: open }
+  - { id: atlas, name: Atlas, description: C, address: https://atlas.example, state: planned }
+  - { id: crate, name: Crate, description: D, address: https://crate.example, state: open }
+`,
+    "privacy.md": `---\ntitle: A\nheadline: B\n---\n\n${words}\n`,
+  });
+  assert.equal(status, 0, output);
+  const rows = page("index").match(/<li>.*?<\/li>/gs)!;
+  assert.deepEqual(
+    rows.map((row) => [
+      row.match(/Gist|Beacon|Atlas|Crate/)?.[0],
+      row.match(/href="(.*?)"/)?.[1],
+    ]),
+    [
+      ["Gist", undefined],
+      ["Beacon", "https://beacon.example"],
+      ["Atlas", undefined],
+      ["Crate", "https://crate.example"],
+    ],
+  );
+  const text = page("privacy").replace(/&quot;|&#34;/g, '"');
+  assert.ok(text.replace(/&#39;/g, "'").includes(words), text);
+});
+
+test("the build refuses a wrong value, a text of spaces and an id used twice", () => {
+  const { status, output } = run("build", {
+    "tools.yaml": `tools:
+  - { id: a, name: A, description: A, address: https://a.example, state: open, color: mint }
+  - { id: b, name: B, description: B, address: http://b.example, state: open }
+  - { id: b, name: C, description: " ", address: https://c.example, state: open }
+`,
+  });
+  assert.notEqual(status, 0);
+  for (const problem of [
+    'tools.0: Unrecognized key: "color"',
+    'tools.1.address: Invalid string: must start with "https://"',
+    "tools.2.description: Too small",
+    "tools: Two tools have the same id.",
+  ])
+    assert.ok(output.includes(problem), `${problem}\n${output}`);
+});
+
+test("the build refuses an empty list", () => {
+  const { status, output } = run("build", { "tools.yaml": "tools: []\n" });
+  assert.notEqual(status, 0);
+  assert.match(output, /tools: Too small/);
+});
+
+test("check:content refuses a text cut off at a # and a file without words", () => {
+  const { status, output } = run("check:content", {
+    "tools.yaml": '# Comment #1.\na: "Rule #1"\nb: C# and a#b\n',
+    "start.yaml": "a: Our #1 rule\nb: All of them\n  are #1 here.\n",
+    "imprint.md": "---\ntitle: A\n---\n\n# Headline\n\nWords #1.\n",
+    "privacy.md": "---\ntitle: Our #1 rule\n---\n\n",
+  });
+  assert.equal(status, 1);
+  const places = output.matchAll(/^src\/content\/(\S+): /gm);
+  assert.deepEqual([...places].map(([, place]) => place).sort(), [
+    "privacy.md",
+    "privacy.md:2",
+    "start.yaml:1",
+    "start.yaml:3",
+  ]);
+});
