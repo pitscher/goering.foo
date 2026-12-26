@@ -1,5 +1,6 @@
 // Tests of the content files: what the gate refuses in them beyond what YAML and Astro refuse
-// anyway, and how the list and a text reach the page. No test counts on the owner's words or tools.
+// anyway, and how the list, a text and the effect reach the pages. No test counts on the owner's
+// words, tools or effect.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { cpSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -62,6 +63,35 @@ test("the list and a text reach the page as they are written", () => {
   );
   const text = page("privacy").replace(/&quot;|&#34;/g, '"');
   assert.ok(text.replace(/&#39;/g, "'").includes(words), text);
+});
+
+test("the effect snow puts its layers, its control and one script on the start page only", () => {
+  const scripts = () =>
+    [...page("index").matchAll(/<script\b.*?\ssrc="(.*?)"/g)].map(
+      ([, src]) => src,
+    );
+  /** How many layers and controls each page holds. */
+  const parts = () =>
+    ["index", "imprint", "privacy", "404"].map((name) => [
+      page(name).match(/class="flakes/g)?.length ?? 0,
+      page(name).match(/class="effect-switch/g)?.length ?? 0,
+    ]);
+  const none = [0, 0];
+
+  const snow = run("build", { "effects.yaml": "effect: snow\n" });
+  assert.equal(snow.status, 0, snow.output);
+  assert.deepEqual(parts(), [[2, 1], none, none, none]);
+  const withSnow = scripts();
+
+  const off = run("build", { "effects.yaml": "effect: off\n" });
+  assert.equal(off.status, 0, off.output);
+  assert.deepEqual(parts(), [none, none, none, none]);
+  const own = withSnow.filter((script) => !scripts().includes(script));
+  assert.equal(own.length, 1);
+  assert.deepEqual(
+    scripts(),
+    withSnow.filter((script) => script !== own[0]),
+  );
 });
 
 test("the build refuses a wrong value, a text of spaces and an id used twice", () => {

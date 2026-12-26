@@ -2,6 +2,7 @@
 // The start page: one field with the list of the tools under it.
 import { getEntry } from "astro:content";
 import Icon from "../components/Icon.astro";
+import Snow from "../components/Snow.astro";
 import Page from "../layouts/Page.astro";
 import "../styles/start.css";
 
@@ -9,12 +10,14 @@ const start = (await getEntry("start", "start"))?.data;
 if (!start) throw new Error("src/content/start.yaml is missing.");
 const list = (await getEntry("tools", "tools"))?.data.tools;
 if (!list) throw new Error("src/content/tools.yaml is missing.");
+const effect = (await getEntry("effects", "effects"))?.data.effect;
 
 // Every second part stood in square brackets: a key.
 const keyHint = start.key_hint.split(/\[(.+?)\]/);
 ---
 
 <Page path="/" title={start.title} description={start.description}>
+  {effect === "snow" && <Snow slot="control" />}
   <div class="intro">
     <h1>{start.headline}</h1>
     <p>{start.lead}</p>

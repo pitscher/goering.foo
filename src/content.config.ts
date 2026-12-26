@@ -52,10 +52,15 @@ const start = defineCollection({
   }),
 });
 
+const effects = defineCollection({
+  loader: file("effects"),
+  schema: z.strictObject({ effect: text }),
+});
+
 // The words under the headline are the Markdown below these values.
 const texts = defineCollection({
   loader: glob({ base: "src/content", pattern: "*.md" }),
   schema: z.strictObject({ title: text, headline: text }),
 });
 
-export const collections = { tools, start, texts };
+export const collections = { tools, start, effects, texts };
