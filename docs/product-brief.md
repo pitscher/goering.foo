@@ -23,6 +23,7 @@ Drafted on 2026-12-23 from what the owner said about goering.foo and from the ow
 - It looks right on desktop, tablet and phone.
 - It is deployed with Cloudflare from GitHub Actions (`docs/tech-brief.md`, Release).
 - All goering.foo tools share the branding that Pasta established; a tool may deviate. The landing page follows Pasta's design language and may differ where it needs to.
+- The footer of every tool says "<the tool's own address>, a tool by goering.foo". The landing page keeps its own footer line. The owner's decision of 2026-12-26.
 - The repository is public: GitHub `pitscher/goering.foo`, licence GPL-3.0.
 - English only. The owner's decision of 2026-12-23.
 
@@ -51,6 +52,4 @@ The owner's order:
 
 ## Open questions
 
-Not decided yet, and no fact until the owner settles it:
-
-- Whether Pasta's footer should point to goering.foo.
+None.

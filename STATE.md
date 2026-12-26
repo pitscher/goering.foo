@@ -5,26 +5,23 @@
      comment. Updated is what `date '+%Y-%m-%d %H:%M'` prints, never a guess. Phase is one
      of: setup, design, tech brief, work <slug>: build | review | pr. -->
 
-Updated: 2026-12-26 22:02 by main session
+Updated: 2026-12-26 23:09 by main session
 Phase: work deploy-workflow: pr
-Branch: ci/deploy-workflow
+Branch: main
 
 ## Just done
 
-- Built: all seven checks of the work note. What only GitHub can show, the first run shows.
-- Review round 1: PASS, no finding, three notes.
+- `deploy-workflow` is merged as b242245 (#1); `ci` is green at that commit.
+- The footer line of the tools is decided (`docs/product-brief.md`, Constraints). Pasta's change is made in Pasta's own repository.
 
 ## In progress
 
-- Work note: `tmp/work-deploy-workflow.md`
-- Open findings: `tmp/review-ci-deploy-workflow.md`, none
+Nothing.
 
 ## Next
 
-- You do the steps in `docs/tech-brief.md`, Setup by the owner, test locally (steps in the pull request), merge, then `/where`; a change first: `/work <what>`
+- `/work <what>`: you name the next change.
 
 ## Open questions for the owner
 
-- Before the merge of this change, which is the first deploy: the steps in `docs/tech-brief.md`, Setup by the owner.
 - The points in `docs/tech-brief.md`, Proposed by Claude, not decided: the work note of the change that needs one asks.
-- Whether Pasta's footer should point to goering.foo.
