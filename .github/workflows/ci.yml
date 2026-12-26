@@ -1,5 +1,5 @@
-# Continuous integration: the one job `check` scans the full git history for secrets, then
-# runs the quality gate.
+# The job `check` scans the full git history for secrets, then runs the quality gate. After a
+# push to main `deploy` puts the build that passed it on goering.foo.
 name: ci
 # Never use `pull_request_target`: it runs with the rights of this repository.
 on: [push, pull_request]
@@ -37,3 +37,43 @@ jobs:
         run: npm ci
       - name: Run the quality gate
         run: scripts/check.sh
+      - name: Hand over the build that passed
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist
+  deploy:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Decide whether this commit is deployed
+        id: decision
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: scripts/decide-deploy.sh "$BEFORE" >>"$GITHUB_OUTPUT"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.decision.outputs.deploy == 'true'
+        with:
+          node-version-file: .node-version
+      - name: Install the npm packages
+        if: steps.decision.outputs.deploy == 'true'
+        run: npm ci
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.decision.outputs.deploy == 'true'
+        with:
+          name: dist
+          path: dist
+      - name: Deploy
+        if: steps.decision.outputs.deploy == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler deploy
