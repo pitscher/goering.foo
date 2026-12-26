@@ -1,6 +1,6 @@
 # goering.foo
 
-goering.foo is the owner's domain for self-built, self-hosted dev and IT tools; every tool runs on its own subdomain. This repository holds its landing page: the entry door people bookmark to jump to the tools. It will be deployed with Cloudflare; what is still open: `docs/product-brief.md`, Open questions.
+goering.foo is the owner's domain for self-built, self-hosted dev and IT tools; every tool runs on its own subdomain. This repository holds its landing page: the entry door people bookmark to jump to the tools. GitHub Actions deploys it to Cloudflare; what is still open: `docs/product-brief.md`, Open questions.
 
 ## Where truth lives
 

@@ -10,8 +10,9 @@ about it.
 
 ## Status
 
-Nothing is deployed yet. The start page, Imprint, Privacy and Not found are built, after
-[docs/design-brief.md](docs/design-brief.md) and [docs/tech-brief.md](docs/tech-brief.md).
+The start page, Imprint, Privacy and Not found are live at [goering.foo](https://goering.foo),
+built after [docs/design-brief.md](docs/design-brief.md) and
+[docs/tech-brief.md](docs/tech-brief.md). A change of the site on main goes live by itself.
 [STATE.md](STATE.md) says where the work stands.
 
 ## Working on it

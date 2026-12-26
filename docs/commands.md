@@ -15,7 +15,7 @@ per change   /work <what>            work note, branch, the implementer builds t
                   |                  gate, one reviewer in at most 3 rounds, pull request, CI
              you test locally        steps in the pull request; if something is off:
                   |                  /work <what you saw>
-             you squash and merge    main changes; once the deploy workflow exists, this goes live
+             you squash and merge    main changes, and CI puts it on goering.foo
                   |
              /where                  switches to main and pulls; then the next /work
 
@@ -45,6 +45,7 @@ again, `/work` and `/design-session` go on at the step that `STATE.md` names.
 | Another open pull request, Dependabot's included | A change to it: `gh pr checkout <n>`, then `/work <what>`. Dependabot's has no steps of its own: merge it as [the runbook](runbooks/update-the-dependencies.md) says. |
 | You must stop now | `/handover`. To pick up: a new session, `/where`, then the command it names. In another clone, first `git fetch && git switch <branch> && git pull --ff-only`. Git ignores `tmp/`: until the pull request's body carries them, the work note and the review record are on the first machine only. |
 | A session ended without `/handover`, or a command stays silent | `claude --continue` reopens the last conversation of this directory. Type the command again: it says when an agent failed or still runs. If it refuses a dirty tree: `/handover`, then the command again. |
+| `deploy` or `live` is red after a merge | Open the job's log: `deploy` shows Wrangler's error, `live` names each address and what differs from the build. If Cloudflare was only slow or away, press "Re-run failed jobs"; else `/work <what the log says>`. The same comparison by hand, while `npm start` runs in another terminal: `npm run check:live http://localhost:8787`. |
 | You drop a change | Close its pull request if there is one, then run `git switch main && git branch -D <branch> && git push origin --delete <branch>`. Its commits lived on the branch only. |
 
 ## Who does what
@@ -79,6 +80,7 @@ Yours once; `STATE.md` lists what is still to do:
 | Commit subjects and pull request titles have the Conventional Commits form (`CLAUDE.md`, Git) | `.githooks/commit-msg` for every commit; `guard-bash.sh` for a title Claude gives with `gh pr create` or `gh pr edit`, where git's own forms (`Merge ...`, `Revert "..."`, `fixup! ...`) do not pass either. A title edited on GitHub is not checked. |
 | A push to main touches only `docs/`, `STATE.md`, `README.md` | `.githooks/pre-push`, for a push from a clone. It does not see your commits on github.com, where you may also change the content files (`docs/runbooks/`). |
 | The page is formatted, its types and content files are right, no built page holds inline code, and the tests pass | `scripts/check.sh`, on the machine and in CI. No test counts on your words or tools: your edits of `src/content/` turn it red only when a file has a mistake. Not covered: the look and the scripts of the pages ([`docs/tech-brief.md`](tech-brief.md), Tests and gate). |
+| Only a build that passed the gate goes live, and goering.foo serves exactly that build | The jobs `deploy` and `live` in CI, on every push to main that changes the site ([`docs/tech-brief.md`](tech-brief.md), Release) |
 | Claude does not switch the git hooks off | `guard-bash.sh` blocks `--no-verify`, `commit -n` and `core.hooksPath` set with `git config` or `-c`. Not blocked: `core.hooksPath` set through an environment variable, and an edited or removed hook file, which shows in the diff and is on the reviewer's checklist. |
 | `gh pr create` only after `scripts/check.sh` passed on the current commit with a clean tree | `guard-bash.sh`, by the stamp that `check.sh` writes; CI runs the check on every push |
 | Merging, tags, releases, deploys, force pushes, triggering workflows, GitHub secrets and repository settings are yours | `guard-bash.sh` for `git`, `gh`, `gh api` and `wrangler` commands; a deny rule in `.claude/settings.json` for `gh pr merge` typed as such. Not blocked: a repository setting changed with `gh api`. In auto mode also the rules in your Claude Code user settings, outside the repository, by any route: they hold once you have added them for this repository (Who does what), and a new machine or config directory has none. |

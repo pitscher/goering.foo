@@ -10,7 +10,7 @@
 1. Open the file on github.com, on the branch main, and press the pencil.
 2. Change the words. Where a name and a colon stand before them, leave both as they are.
 3. Press "Commit changes" and commit directly to main.
-4. Look at the mark beside the commit. Green: done. Red: open it, then the job `check`. Near the end of its log stand the file and what is wrong. Correct the file the same way.
+4. Look at the mark beside the commit. Green: goering.foo shows it. Red: open it, then the red job. `check`: near the end of its log stand the file and what is wrong. Correct the file the same way. `deploy` or `live`: see [Off the main path](../commands.md#off-the-main-path).
 
 In `start.yaml`, and between the two lines `---` of a Markdown file:
 
