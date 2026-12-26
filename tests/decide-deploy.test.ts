@@ -60,3 +60,16 @@ test("does not deploy a push that touches only docs", () => {
   assert.equal(stdout, "deploy=false\n");
   assert.match(stderr, /only docs/);
 });
+
+test("deploys when only docs have changed on main since", () => {
+  const since = ["docs/a/brief.md", "STATE.md", "README.md"];
+  const { stdout } = decide("docs-since", ["src/page"], since);
+  assert.equal(stdout, "deploy=true\n");
+});
+
+test("does not deploy when the site has changed on main since", () => {
+  const since = ["src/page", "STATE.md"];
+  const { stdout, stderr } = decide("site-since", ["src/page"], since);
+  assert.equal(stdout, "deploy=false\n");
+  assert.match(stderr, /main has moved on.*\n.*change src\/page/);
+});

@@ -17,5 +17,14 @@ if [[ -z $pushed ]]; then
   exit
 fi
 
+# Asked of GitHub again: after a rerun, actions/checkout leaves origin/main at the old commit.
+git fetch --quiet origin main
+newer=$(site_commits HEAD FETCH_HEAD)
+if [[ -n $newer ]]; then
+  printf 'Nothing to deploy: main has moved on. The site has changed since with:\n%s\n' "$newer" >&2
+  echo "deploy=false"
+  exit
+fi
+
 echo "This commit is deployed." >&2
 echo "deploy=true"

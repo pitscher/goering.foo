@@ -5,6 +5,11 @@ name: ci
 on: [push, pull_request]
 permissions:
   contents: read
+# Runs for main wait for each other as a whole, so that no deploy replaces the site while
+# another run checks it. Every other run is a group of its own.
+concurrency:
+  group: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'main' || github.run_id }}
+  queue: max
 env:
   GITLEAKS_VERSION: 8.30.1
   GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
