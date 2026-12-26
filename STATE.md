@@ -5,23 +5,22 @@
      comment. Updated is what `date '+%Y-%m-%d %H:%M'` prints, never a guess. Phase is one
      of: setup, design, tech brief, work <slug>: build | review | pr. -->
 
-Updated: 2026-12-26 23:09 by main session
-Phase: work deploy-workflow: pr
-Branch: main
+Updated: 2026-12-27 00:00 by main session
+Phase: work snow-effect: build
+Branch: feat/snow-effect
 
 ## Just done
 
-- `deploy-workflow` is merged as b242245 (#1); `ci` is green at that commit.
-- The footer line of the tools is decided (`docs/product-brief.md`, Constraints). Pasta's change is made in Pasta's own repository.
+- The work note for the snow and its control is written; two points the tech brief had only proposed are answered by the owner (the focus gap is filled; under 720 px the headline keeps clear of the control).
 
 ## In progress
 
-Nothing.
+- Work note: tmp/work-snow-effect.md
 
 ## Next
 
-- `/work <what>`: you name the next change.
+- `/work` step 3: the implementer builds the note; then the gate.
 
 ## Open questions for the owner
 
-- The points in `docs/tech-brief.md`, Proposed by Claude, not decided: the work note of the change that needs one asks.
+- The points in `docs/tech-brief.md`, Proposed by Claude, not decided, that concern the fireworks and `auto`: the work note of that change asks.
