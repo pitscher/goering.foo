@@ -5,13 +5,14 @@
      comment. Updated is what `date '+%Y-%m-%d %H:%M'` prints, never a guess. Phase is one
      of: setup, design, tech brief, work <slug>: build | review | pr. -->
 
-Updated: 2026-12-27 00:00 by main session
-Phase: work snow-effect: build
+Updated: 2026-12-27 00:08 by main session
+Phase: work snow-effect: review
 Branch: feat/snow-effect
 
 ## Just done
 
-- The work note for the snow and its control is written; two points the tech brief had only proposed are answered by the owner (the focus gap is filled; under 720 px the headline keeps clear of the control).
+- The implementer built the snow, its control, the effects file, the privacy sentence and the runbook: checks 1 to 7 met, 3 to 6 seen by it in headless Chromium, not yet by the owner.
+- The gate is green at 27a435d with a clean tree.
 
 ## In progress
 
@@ -19,7 +20,7 @@ Branch: feat/snow-effect
 
 ## Next
 
-- `/work` step 3: the implementer builds the note; then the gate.
+- `/work` step 4: review round 1 on ebf077f..HEAD.
 
 ## Open questions for the owner
 
