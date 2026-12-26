@@ -54,7 +54,7 @@ const start = defineCollection({
 
 const effects = defineCollection({
   loader: file("effects"),
-  schema: z.strictObject({ effect: text }),
+  schema: z.strictObject({ effect: z.enum(["off", "snow"]) }),
 });
 
 // The words under the headline are the Markdown below these values.

@@ -20,12 +20,16 @@ for (const path of [
 ])
   cpSync(path, join(site, path), { recursive: true });
 
-/** Runs a script of package.json in the copy, whose content is the owner's but for these files. */
-function run(script: string, files: Record<string, string>) {
+/**
+ * Runs a script of package.json in the copy, whose content is the owner's but for these files:
+ * one without a text is missing.
+ */
+function run(script: string, files: Record<string, string | undefined>) {
   const content = join(site, "src/content");
   cpSync("src/content", content, { recursive: true });
   for (const [file, text] of Object.entries(files))
-    writeFileSync(join(content, file), text);
+    if (text === undefined) rmSync(join(content, file));
+    else writeFileSync(join(content, file), text);
   const { status, stdout, stderr } = spawnSync("npm", ["run", "-s", script], {
     cwd: site,
     encoding: "utf8",
@@ -116,6 +120,14 @@ test("the build refuses an empty list", () => {
   const { status, output } = run("build", { "tools.yaml": "tools: []\n" });
   assert.notEqual(status, 0);
   assert.match(output, /tools: Too small/);
+});
+
+test("the build refuses a missing effects file and an unknown effect, and names the file", () => {
+  for (const text of [undefined, "effect: fireworks\n"]) {
+    const { status, output } = run("build", { "effects.yaml": text });
+    assert.notEqual(status, 0, output);
+    assert.match(output, /src\/content\/effects\.yaml/);
+  }
 });
 
 test("check:content refuses a text cut off at a # and a file without words", () => {

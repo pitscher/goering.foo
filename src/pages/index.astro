@@ -11,6 +11,7 @@ if (!start) throw new Error("src/content/start.yaml is missing.");
 const list = (await getEntry("tools", "tools"))?.data.tools;
 if (!list) throw new Error("src/content/tools.yaml is missing.");
 const effect = (await getEntry("effects", "effects"))?.data.effect;
+if (!effect) throw new Error("src/content/effects.yaml is missing.");
 
 // Every second part stood in square brackets: a key.
 const keyHint = start.key_hint.split(/\[(.+?)\]/);
