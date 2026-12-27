@@ -373,6 +373,305 @@ a:hover .address {
     animation-duration: 44s;
   }
 
+  .fireworks {
+    --rose: light-dark(#c2255c, #ff9bb5);
+    --gold: light-dark(#9c6a00, #dfb344);
+    --blue: light-dark(#1f66c1, #7cb4ff);
+    --violet: light-dark(#7c45be, #c4a1ff);
+  }
+
+  /* From the place of a burst down to the lower edge: the height is what its rocket rises. */
+  .shot {
+    --period: 2.75s;
+    --wait: 0.3s;
+    position: absolute;
+    bottom: 0;
+  }
+
+  .shot + .shot {
+    --period: 3.3s;
+    --wait: 1.5s;
+  }
+
+  .rocket {
+    height: 100%;
+    opacity: 0;
+    animation: rise var(--period) var(--wait) infinite;
+  }
+
+  .rocket::before,
+  .burst::before,
+  .burst::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+  }
+
+  .rocket::before {
+    width: var(--rocket);
+    height: var(--rocket);
+    margin: calc(var(--rocket) / -2);
+    background: currentcolor;
+  }
+
+  /* An em is what a grown burst's width is a multiple of (--span), so its dots keep their size. */
+  .burst {
+    --drop: 0em;
+    position: absolute;
+    top: 0;
+    width: var(--dot);
+    height: var(--dot);
+    font-size: calc((var(--size) - var(--dot)) / var(--span));
+    transform-origin: 50% calc(50% - var(--drop));
+    translate: calc(var(--dot) / -2) calc(var(--dot) / -2 + var(--drop));
+  }
+
+  /* The rocket has risen after 30 % of the period. */
+  .burst::before,
+  .burst::after {
+    inset: 0;
+    opacity: 0;
+    transform-origin: inherit;
+    animation: 1.9s calc(var(--wait) + 0.3 * var(--period)) forwards;
+  }
+
+  [data-kind="peony"] {
+    --span: 2.444;
+    --drop: 0.21em;
+  }
+  [data-kind="peony"]::before {
+    animation-name: peony;
+    box-shadow:
+      1.209em 0.05em,
+      1.092em 0.41em var(--spark),
+      0.806em 0.62em,
+      0.572em 0.76em,
+      0.312em 0.84em var(--spark),
+      -0.143em 0.88em,
+      -0.624em 0.8em,
+      -0.897em 0.66em var(--spark),
+      -1.17em 0.36em,
+      -1.144em 0.02em,
+      -1.235em -0.28em var(--spark),
+      -0.923em -0.62em,
+      -0.585em -0.82em,
+      -0.299em -0.93em var(--spark),
+      0.273em -0.96em,
+      0.559em -0.75em,
+      0.91em -0.62em var(--spark),
+      1.105em -0.29em,
+      0.78em 0.09em var(--inner),
+      0.468em 0.44em var(--second),
+      0.182em 0.66em var(--inner),
+      -0.351em 0.48em var(--inner),
+      -0.676em 0.3em var(--second),
+      -0.845em -0.12em var(--inner),
+      -0.494em -0.42em var(--inner),
+      -0.091em -0.64em var(--second),
+      0.39em -0.53em var(--inner),
+      0.793em -0.29em var(--inner),
+      0.364em 0.13em var(--second),
+      0em 0.32em var(--inner),
+      -0.364em 0.22em var(--inner),
+      -0.338em -0.12em var(--second),
+      -0.052em -0.27em var(--inner),
+      0.299em -0.16em var(--inner);
+  }
+  [data-kind="palm"] {
+    --span: 2.484;
+    --drop: 0.21em;
+  }
+  [data-kind="palm"]::before {
+    animation-name: palm;
+    box-shadow:
+      0.419em 0.03em,
+      0.81em 0.07em,
+      1.269em 0.04em var(--second),
+      0.257em 0.24em,
+      0.54em 0.46em,
+      0.743em 0.77em var(--inner),
+      -0.014em 0.32em,
+      -0.054em 0.67em,
+      -0.135em 0.94em var(--second),
+      -0.284em 0.3em,
+      -0.446em 0.52em,
+      -0.783em 0.74em var(--inner),
+      -0.459em 0.05em,
+      -0.837em 0.08em,
+      -1.215em 0.18em var(--second),
+      -0.365em -0.23em,
+      -0.634em -0.41em,
+      -0.999em -0.59em var(--inner),
+      0.014em -0.36em,
+      0.027em -0.65em,
+      0.081em -0.98em var(--second),
+      0.338em -0.29em,
+      0.581em -0.47em,
+      0.81em -0.7em var(--inner);
+  }
+  [data-kind="ring"] {
+    --span: 1.996;
+  }
+  [data-kind="ring"]::before {
+    animation-name: ring;
+    box-shadow:
+      0.998em 0.07em var(--second),
+      0.946em 0.326em,
+      0.829em 0.559em,
+      0.656em 0.755em var(--inner),
+      0.438em 0.899em,
+      0.191em 0.982em,
+      -0.07em 0.998em var(--second),
+      -0.326em 0.946em,
+      -0.559em 0.829em,
+      -0.755em 0.656em var(--inner),
+      -0.899em 0.438em,
+      -0.982em 0.191em,
+      -0.998em -0.07em var(--second),
+      -0.946em -0.326em,
+      -0.829em -0.559em,
+      -0.656em -0.755em var(--inner),
+      -0.438em -0.899em,
+      -0.191em -0.982em,
+      0.07em -0.998em var(--second),
+      0.326em -0.946em,
+      0.559em -0.829em,
+      0.755em -0.656em var(--inner),
+      0.899em -0.438em,
+      0.982em -0.191em;
+  }
+  [data-kind="saturn"] {
+    --span: 1.986;
+  }
+  [data-kind="saturn"]::before {
+    animation-name: saturn-1;
+    box-shadow:
+      0.993em 0.037em,
+      0.927em 0.112em,
+      0.799em 0.181em var(--spark),
+      0.616em 0.236em,
+      0.391em 0.276em,
+      0.139em 0.297em,
+      -0.122em 0.298em,
+      -0.375em 0.278em,
+      -0.602em 0.24em var(--spark),
+      -0.788em 0.185em,
+      -0.921em 0.117em,
+      -0.99em 0.042em,
+      -0.993em -0.037em,
+      -0.927em -0.112em,
+      -0.799em -0.181em var(--spark),
+      -0.616em -0.236em,
+      -0.391em -0.276em,
+      -0.139em -0.297em,
+      0.122em -0.298em,
+      0.375em -0.278em,
+      0.602em -0.24em var(--spark),
+      0.788em -0.185em,
+      0.921em -0.117em,
+      0.99em -0.042em;
+  }
+  [data-kind="saturn"]::after {
+    animation-name: saturn-2;
+    box-shadow:
+      0.38em 0.124em var(--inner),
+      0.235em 0.324em var(--second),
+      0em 0.4em var(--inner),
+      -0.235em 0.324em var(--inner),
+      -0.38em 0.124em var(--inner),
+      -0.38em -0.124em var(--inner),
+      -0.235em -0.324em var(--second),
+      0em -0.4em var(--inner),
+      0.235em -0.324em var(--inner),
+      0.38em -0.124em var(--inner),
+      0.129em 0.153em var(--inner),
+      -0.106em 0.17em var(--inner),
+      -0.194em -0.048em var(--inner),
+      -0.014em -0.2em var(--inner),
+      0.185em -0.075em var(--inner);
+  }
+  [data-kind="willow"] {
+    --span: 1.58;
+  }
+  [data-kind="willow"]::before {
+    animation-name: willow;
+    box-shadow:
+      -0.513em -0.59em,
+      -0.646em -0.495em,
+      -0.729em -0.336em,
+      -0.77em -0.114em var(--inner),
+      -0.78em 0.17em var(--second),
+      -0.265em -0.657em,
+      -0.383em -0.609em,
+      -0.466em -0.477em,
+      -0.518em -0.263em,
+      -0.544em 0.03em var(--inner),
+      -0.55em 0.4em var(--inner),
+      -0.164em -0.659em,
+      -0.2em -0.555em,
+      -0.225em -0.381em,
+      -0.241em -0.137em,
+      -0.248em 0.173em var(--inner),
+      -0.25em 0.55em var(--second),
+      0.019em -0.722em,
+      0.032em -0.642em,
+      0.039em -0.315em var(--inner),
+      0.04em 0.25em var(--inner),
+      0.191em -0.649em,
+      0.232em -0.54em,
+      0.261em -0.36em,
+      0.279em -0.111em,
+      0.288em 0.206em var(--inner),
+      0.29em 0.59em var(--second),
+      0.275em -0.657em,
+      0.397em -0.612em,
+      0.483em -0.487em,
+      0.537em -0.284em,
+      0.564em -0.004em var(--inner),
+      0.57em 0.35em var(--inner),
+      0.526em -0.591em,
+      0.663em -0.505em,
+      0.748em -0.358em,
+      0.79em -0.153em var(--inner),
+      0.8em 0.11em var(--second);
+  }
+  [data-kind="crosses"] {
+    --span: 1.854;
+  }
+  [data-kind="crosses"]::before {
+    animation-name: crosses-1;
+    box-shadow:
+      0em -0.74em,
+      0.704em -0.229em,
+      0.435em 0.599em,
+      -0.435em 0.599em,
+      -0.704em -0.229em;
+  }
+  [data-kind="crosses"]::after {
+    animation-name: crosses-2;
+    box-shadow:
+      0.177em -0.917em var(--second),
+      0.177em -0.563em var(--inner),
+      -0.177em -0.563em var(--inner),
+      -0.177em -0.917em var(--inner),
+      0.927em -0.115em var(--second),
+      0.59em -0.006em var(--inner),
+      0.481em -0.342em var(--inner),
+      0.817em -0.451em var(--inner),
+      0.396em 0.846em var(--second),
+      0.188em 0.56em var(--inner),
+      0.474em 0.352em var(--inner),
+      0.682em 0.638em var(--inner),
+      -0.682em 0.638em var(--second),
+      -0.474em 0.352em var(--inner),
+      -0.188em 0.56em var(--inner),
+      -0.396em 0.846em var(--inner),
+      -0.817em -0.451em var(--second),
+      -0.481em -0.342em var(--inner),
+      -0.59em -0.006em var(--inner),
+      -0.927em -0.115em var(--inner);
+  }
+
   /* A flake or a dot right beside an edge would take the edge's contrast. */
   [data-effect] .field,
   [data-effect] [aria-current],
@@ -457,5 +756,190 @@ a:hover .address {
 @keyframes snowfall {
   to {
     transform: translateY(600px);
+  }
+}
+
+@keyframes rise {
+  0% {
+    translate: var(--drift) 100%;
+    opacity: 0.85;
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
+  }
+  30% {
+    translate: 0;
+    opacity: 0.85;
+    animation-timing-function: linear;
+  }
+  33%,
+  100% {
+    translate: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes peony {
+  0% {
+    scale: 0.35;
+    animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1);
+    opacity: 0;
+  }
+  4.34% {
+    opacity: 0.85;
+  }
+  28.95% {
+    opacity: 0.85;
+    animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1);
+  }
+  86.84%,
+  100% {
+    scale: 1;
+    opacity: 0;
+  }
+}
+@keyframes palm {
+  0% {
+    scale: 0.35;
+    animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1);
+    opacity: 0;
+  }
+  4.74% {
+    opacity: 0.85;
+  }
+  39.47% {
+    opacity: 0.85;
+    animation-timing-function: cubic-bezier(0.35, 0.3, 0.65, 1);
+  }
+  100% {
+    scale: 1;
+    opacity: 0;
+  }
+}
+@keyframes ring {
+  0% {
+    scale: 0.35;
+    animation-timing-function: cubic-bezier(0.05, 0.85, 0.2, 1);
+    opacity: 0;
+  }
+  3.68% {
+    opacity: 0.85;
+  }
+  18.42% {
+    opacity: 0.85;
+    animation-timing-function: cubic-bezier(0.35, 0.3, 0.65, 1);
+  }
+  57.89%,
+  100% {
+    scale: 1;
+    opacity: 0;
+  }
+}
+@keyframes saturn-1 {
+  0% {
+    scale: 0.35;
+    animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1);
+    opacity: 0;
+  }
+  4.21% {
+    opacity: 0.85;
+  }
+  39.47% {
+    opacity: 0.85;
+    animation-timing-function: cubic-bezier(0.35, 0.3, 0.65, 1);
+  }
+  89.47%,
+  100% {
+    scale: 1;
+    opacity: 0;
+  }
+}
+@keyframes saturn-2 {
+  0% {
+    scale: 0.35;
+    opacity: 0;
+  }
+  18.42% {
+    scale: 0.35;
+    animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1);
+    opacity: 0;
+  }
+  23.68% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 0.85;
+    animation-timing-function: cubic-bezier(0.35, 0.3, 0.65, 1);
+  }
+  100% {
+    scale: 1;
+    opacity: 0;
+  }
+}
+/* It sinks by `translate`: beside a `transform` the build's minifier drops the first `scale`. */
+@keyframes willow {
+  0% {
+    scale: 0.35;
+    animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1);
+    opacity: 0;
+    translate: 0;
+  }
+  5.26% {
+    opacity: 0.85;
+  }
+  18.42% {
+    translate: 0;
+    animation-timing-function: cubic-bezier(0.45, 0.1, 0.75, 0.9);
+  }
+  31.58% {
+    opacity: 0.85;
+    animation-timing-function: cubic-bezier(0.35, 0.3, 0.65, 1);
+  }
+  57.89% {
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 0.35em;
+    scale: 1;
+  }
+}
+@keyframes crosses-1 {
+  0% {
+    scale: 0.35;
+    animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1);
+    opacity: 0;
+  }
+  4.21% {
+    opacity: 0.85;
+  }
+  44.74% {
+    opacity: 0.85;
+    animation-timing-function: cubic-bezier(0.35, 0.3, 0.65, 1);
+  }
+  84.21%,
+  100% {
+    scale: 1;
+    opacity: 0;
+  }
+}
+@keyframes crosses-2 {
+  0% {
+    scale: 0.35;
+    animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1);
+    opacity: 0;
+  }
+  18.42% {
+    opacity: 0;
+  }
+  23.68% {
+    opacity: 0.85;
+  }
+  44.74% {
+    opacity: 0.85;
+    animation-timing-function: cubic-bezier(0.35, 0.3, 0.65, 1);
+  }
+  84.21%,
+  100% {
+    scale: 1;
+    opacity: 0;
   }
 }

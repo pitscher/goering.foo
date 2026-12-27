@@ -17,7 +17,19 @@ const effects = (["snow", "fireworks"] as const).filter(
   <div class="flakes far"></div>
 </div>}
 {effects.includes("fireworks") && (
-  <div class="fireworks" aria-hidden="true"></div>
+  <>
+    <div class="fireworks" aria-hidden="true">
+      <div class="shot">
+        <div class="rocket"></div>
+        <div class="burst"></div>
+      </div>
+      <div class="shot">
+        <div class="rocket"></div>
+        <div class="burst"></div>
+      </div>
+    </div>
+    <script src="../scripts/fireworks.ts"></script>
+  </>
 )}
 <button type="button" class="effect-switch" data-setting={setting} hidden>
   {effects.map((effect) => <span data-glyphs={effect}>
