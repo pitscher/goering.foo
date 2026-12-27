@@ -6,22 +6,23 @@
      of: setup, design, tech brief, work <slug>: build | review | pr. -->
 
 Updated: 2026-12-27 03:41 by main session
-Phase: work link-previews: review
+Phase: work link-previews: pr
 Branch: feat/link-previews
 
 ## Just done
 
 - The build of step 6 of `docs/tech-brief.md`, Order of the work, meets all six checks of the work note; the gate is green at 3ea05f2.
 - Review round 1 on ac1d0ab..fdaca66: FINDINGS, 1 BLOCKING (a test comment the change made false), 0 REMOVE; fixed in c87199f, the gate is green there.
+- Review round 2 on fdaca66..0dab904: PASS, no findings.
 
 ## In progress
 
 - Work note: tmp/work-link-previews.md
-- Open findings: tmp/review-feat-link-previews.md, Round 1
+- Open findings: none (tmp/review-feat-link-previews.md)
 
 ## Next
 
-- `/work step 4: review round 2 on fdaca66..HEAD`.
+- You test locally (steps: the pull request of `feat/link-previews`), merge, then `/where`; a change first: `/work <what>`.
 
 ## Open questions for the owner
 
