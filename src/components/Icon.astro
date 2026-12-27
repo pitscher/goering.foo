@@ -9,7 +9,9 @@ interface Props {
     | "planned"
     | "private"
     | "snow"
-    | "snow-stopped";
+    | "snow-stopped"
+    | "fireworks"
+    | "fireworks-stopped";
 }
 const { name } = Astro.props;
 ---
@@ -63,6 +65,16 @@ const { name } = Astro.props;
   {name === "snow-stopped" && (
     <path
       d="M12 2V7.05M12 16.95V22M20.66 7 15.14 10.19M8.86 13.81 3.34 17M9.92 3.8 12 5 14.08 3.8M9.92 20.2 12 19 14.08 20.2M18.06 6.1V8.5L20.14 9.7M5.94 17.9V15.5L3.86 14.3M2 2 22 22"
+    />
+  )}
+  {name === "fireworks" && (
+    <path
+      d="M5 22c.5-3.5 2.5-6.3 5.5-8.5M13 6V2M10.32 7.25 7.25 4.68M15.68 7.25l3.07-2.57M9.55 10.11l-3.94.69M16.45 10.11l3.94.69"
+    />
+  )}
+  {name === "fireworks-stopped" && (
+    <path
+      d="M5 22C5.44 18.94 7.02 16.42 9.41 14.36M13 6V2M15.68 7.25 18.75 4.68M16.45 10.11 20.39 10.8M2 2 22 22"
     />
   )}
 </svg>

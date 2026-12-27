@@ -1,8 +1,8 @@
 ---
 // The start page: one field with the list of the tools under it.
 import { getEntry } from "astro:content";
+import Effects from "../components/Effects.astro";
 import Icon from "../components/Icon.astro";
-import Snow from "../components/Snow.astro";
 import Page from "../layouts/Page.astro";
 import "../styles/start.css";
 
@@ -18,7 +18,7 @@ const keyHint = start.key_hint.split(/\[(.+?)\]/);
 ---
 
 <Page path="/" title={start.title} description={start.description}>
-  {effect === "snow" && <Snow slot="control" />}
+  {effect !== "off" && <Effects slot="control" setting={effect} />}
   <div class="intro">
     <h1>{start.headline}</h1>
     <p>{start.lead}</p>
