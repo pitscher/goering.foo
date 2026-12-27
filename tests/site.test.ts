@@ -184,3 +184,15 @@ test("the preview image is the design's master, and browsers keep it", async () 
   assert.deepEqual([body.readUInt32BE(16), body.readUInt32BE(20)], [1200, 630]);
   assert.ok(body.length < 600_000);
 });
+
+test("the head of Not found names no address and has no link preview", () => {
+  const head = answers.get(unknown)!.text.split("</head>")[0];
+  assert.match(head, /<title>goering\.foo: Not found<\/title>/);
+  assert.deepEqual(head.match(/<(?:meta|link rel="(?!stylesheet)).*?>/g), [
+    '<meta charset="utf-8">',
+    '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    '<link rel="icon" href="/favicon.ico" sizes="32x32">',
+    '<link rel="icon" href="/icon.svg" type="image/svg+xml">',
+    '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
+  ]);
+});
