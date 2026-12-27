@@ -5,14 +5,14 @@
      comment. Updated is what `date '+%Y-%m-%d %H:%M'` prints, never a guess. Phase is one
      of: setup, design, tech brief, work <slug>: build | review | pr. -->
 
-Updated: 2026-12-27 01:10 by main session
-Phase: work fireworks-auto: review
+Updated: 2026-12-27 01:12 by main session
+Phase: work fireworks-auto: pr
 Branch: feat/fireworks-auto
 
 ## Just done
 
-- The fireworks, the shared control, `auto` with its tested date function, both runbooks and both briefs are built: checks 1 to 7 met, the gate green at 98ee000.
-- Checks 3 to 6 were walked in headless Chrome only.
+- The fireworks, the shared control, `auto` with its tested date function, both runbooks and both briefs are built: checks 1 to 7 met, the gate green.
+- Review round 1 on fa3dea3..HEAD: PASS, 0 BLOCKING, 0 REMOVE, 0 QUESTION, 1 NOTE.
 
 ## In progress
 
@@ -20,7 +20,7 @@ Branch: feat/fireworks-auto
 
 ## Next
 
-- `/work` step 4: review round 1 on fa3dea3..HEAD.
+- You test locally (steps: the pull request of `feat/fireworks-auto`), merge, then `/where`; a change first: `/work <what>`.
 
 ## Open questions for the owner
 
