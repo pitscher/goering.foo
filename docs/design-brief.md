@@ -1,20 +1,24 @@
 # Design brief
 
-Confirmed by the owner on 2026-12-25.
+Confirmed by the owner on 2026-12-25; the link preview and the descriptions on 2026-12-27.
 
 ## Position and voice
 
 - The landing page is the door to the owner's tools for admins and developers and nothing more. Why: people bookmark it to reach a tool.
 - At launch the list holds Pasta, open, and QRGen, planned. The bracketed private row in the artboards comes with the first private tool. Why: the page names only what exists or is planned.
 - The voice is Pasta's: plain, short and exact, without exclamation marks, marketing, jokes or "we"; only the Not found page plays with its words. The page is in English only, with American spelling. Why: the tools share one voice, and the owner asked for a playful error page.
-- The artboards hold the page's words, except the privacy text and these: the titles `goering.foo: tools for admins and developers`, `goering.foo: Imprint`, `goering.foo: Privacy` and `goering.foo: Not found`; the start page's description `Tools for admins and developers. Every tool runs on its own subdomain of goering.foo.`; and `1 tool`, `2 tools`, which a screen reader hears while the list narrows. Why: search engines and screen readers need them.
+- The artboards hold the page's words, except the privacy text and these: the titles `goering.foo: tools for admins and developers`, `goering.foo: Imprint`, `goering.foo: Privacy` and `goering.foo: Not found`; and `1 tool`, `2 tools`, which a screen reader hears while the list narrows. Why: search engines and screen readers need them.
+- The descriptions of the pages (`docs/tech-brief.md`, Search engines and link previews): the start page's is its lead, `Every tool runs on its own subdomain of goering.foo. Bookmark this page to reach all of them.`; Imprint's is `goering.foo is a private project and not a paid service.`; Privacy's is `goering.foo sets no cookie, runs no analytics and loads nothing from another site.` Why: the owner's decision; the start page's old description began with the headline, which a link preview already shows as its title.
+- In a link preview the title is the page's headline, `Tools for admins and developers.`, `Imprint` or `Privacy`, and the site's name stands beside it; the titles in the browser's tab stay as they are. Why: the owner's decision; Apple asks to keep the site's name out of a preview's title (https://developer.apple.com/documentation/technotes/tn3156-create-rich-previews-for-messages).
 
 ## Logo
 
 - The logo is Brackets: two angle brackets around a mint knot on a dark tile, in the same colours in both themes. On the dark ground the tile measures only 1.23:1; the brackets (12.08:1 on the tile) and the knot (9.22:1) carry the mark there. Why: the owner's pick of five directions; WCAG sets no contrast bar for a logo.
 - `icon.svg` is four basic shapes without text. Why: it must read at 16 px.
 - `logo.svg` and `logo-dark.svg` are the icon and the name in JetBrains Mono Bold, as outlines. Why: an SVG shown as an image loads no font.
-- `favicon.ico` (32 px) and `apple-touch-icon.png` (180 px, opaque, without the tile's round corners) are the only raster files. Why: nothing needs another one yet.
+- The picture of the link previews (`docs/tech-brief.md`, Search engines and link previews) is the icon alone, 384 px square, in the middle of the light ground. The tile measures 14.52:1 on that ground. Why: the owner's pick of five directions, against the recommendation of the brackets grown to the picture's edges on the dark ground; an app that cuts the picture to a square leaves the icon whole.
+- The picture's alternative text is `The logo of goering.foo: a dark tile with two angle brackets around a mint knot.` Why: it says what is in the picture and is no caption, as the Open Graph protocol asks (https://ogp.me/).
+- `favicon.ico` (32 px), `apple-touch-icon.png` (180 px, opaque, without the tile's round corners) and `link-preview.png` (opaque) are the only raster files. Why: nothing needs another one yet.
 
 ## Colour and type
 
@@ -32,6 +36,7 @@ Confirmed by the owner on 2026-12-25.
 ## Pages
 
 - The approved artboards are in `docs/design/pages/` and on the canvas `goering.foo design`, at the widths 375, 768 and 1920 px. They set words, structure and sizes; where one differs from this brief, the brief wins. Why: `/work` builds from both.
+- The link preview is no view and has no widths: `Link-Preview` is the picture, and `Link-Preview-Cards` shows it as a card in a light and in a dark app with the words of the three pages. The cards imitate no app. Why: a preview is one picture beside words that each app sets in its own type.
 - Four views are drawn in light and dark at the three widths: the start page (`C-Prompt`), Imprint, Privacy, Not found. Why: every view must look right on phone, tablet and desktop.
 - States of the start page: a name typed, no match, without JavaScript and each stopped effect are drawn once, at 1920 in light. Each running effect is drawn at 1920 in light and dark and at 375 in light, the fireworks also at 768 in light. The build derives the other forms. Why: the owner's decision; the four views show how the parts change with width and theme.
 - The start page is one field with the tool list under it. When it opens, the first open tool is selected and the cursor is not in the field. Why: the owner's pick of five directions; a phone must not open its keyboard.
@@ -68,9 +73,12 @@ Confirmed by the owner on 2026-12-25.
 - `icon.svg`, `logo.svg`, `logo-dark.svg`: a throwaway shell script (bash 3.2.57, `bash build.sh`) from four shapes typed by hand and the letter outlines of `JetBrainsMono-Bold.ttf` 2.304, read through CoreText (Swift 6.4.4, `swift outline.swift <font.ttf> "<characters>"`) and set as paths (Python 3.9.6, `python3 -I wordmark.py "goering.foo" --x 84 --baseline 50 --scale 0.05 --fill '#1C1917'`, for the dark logo `'#F3F1EF'`).
 - `favicon.ico`: sips 316 on macOS 27.3.1, `sips -s format ico -z 32 32 icon.svg --out favicon.ico`.
 - `apple-touch-icon.png`: sips 316, `sips -s format png -z 180 180 <icon.svg without the tile's rx="14"> --out apple-touch-icon.png`.
+- `link-preview.svg`: typed by hand: the four shapes of `icon.svg` unchanged, six times as large, on a ground of 1200 x 630 in #FAFAF9.
+- `link-preview.png`: sips 316 on macOS 27.3.1, `sips -s format png -z 630 1200 link-preview.svg --out link-preview.png`; 27,503 bytes.
 - `fonts/JetBrainsMono-Regular.woff2`, `-Medium.woff2`, `-Bold.woff2`, `fonts/OFL.txt`: JetBrains Mono 2.304, copied unchanged. Licence: SIL Open Font License 1.1, Copyright 2020 The JetBrains Mono Project Authors; its text lies beside the fonts.
-- `pages/*.dc.html`, 38 artboards: written by Claude (Claude Code) by hand and with throwaway scripts (Python 3.9.6, `python3 -I <script>.py`), saved from the canvas and copied unchanged with `cp`. On the six `Privacy-*`, the groups Cloudflare and Logs carry the words of `src/content/privacy.md`. The effects adapt the snow and the fireworks of the owner's own Hugo theme. The artboards load nothing but the canvas's own `support.js`, which is not in the repository; without JetBrains Mono on the device they show in a fallback font.
+- `pages/*.dc.html`, 40 artboards: written by Claude (Claude Code) by hand and with throwaway scripts (Python 3.9.6, `python3 -I <script>.py`), saved from the canvas and copied unchanged with `cp`. On the six `Privacy-*`, the groups Cloudflare and Logs carry the words of `src/content/privacy.md`. The effects adapt the snow and the fireworks of the owner's own Hugo theme. The artboards load nothing but the canvas's own `support.js`, which is not in the repository; without JetBrains Mono on the device they show in a fallback font. `Link-Preview-Cards` sets the words of its cards in the device's own sans-serif font.
 
 ## Open questions
 
 - Not tested: how the effects move, and what they cost, on a real phone or in a browser other than Chrome.
+- Not tested: how the picture and the words of a link preview show in a real chat app or network. Google advises against a site's logo as this picture (https://developers.google.com/search/docs/appearance/google-images); what that costs in its image search is not measured.
