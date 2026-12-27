@@ -149,3 +149,22 @@ test("a link preview names the page, its canonical address and the site", () => 
       assert.deepEqual(meta(path, name), [content], `${path} ${name}`);
   }
 });
+
+test("the pages share one preview image, whose name holds a hash", () => {
+  const [image] = meta("/", "og:image");
+  assert.match(
+    image,
+    /^https:\/\/goering\.foo\/_astro\/[\w-]+\.[\w-]{8}\.png$/,
+  );
+  for (const path of pages)
+    for (const [name, content] of [
+      ["og:image", image],
+      ["og:image:width", "1200"],
+      ["og:image:height", "630"],
+      [
+        "og:image:alt",
+        "The logo of goering.foo: a dark tile with two angle brackets around a mint knot.",
+      ],
+    ])
+      assert.deepEqual(meta(path, name), [content], `${path} ${name}`);
+});
