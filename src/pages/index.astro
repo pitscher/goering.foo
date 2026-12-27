@@ -17,7 +17,7 @@ if (!effect) throw new Error("src/content/effects.yaml is missing.");
 const keyHint = start.key_hint.split(/\[(.+?)\]/);
 ---
 
-<Page path="/" title={start.title} description={start.description}>
+<Page path="/" title={start.title} description={start.lead}>
   {effect !== "off" && <Effects slot="control" setting={effect} />}
   <div class="intro">
     <h1>{start.headline}</h1>

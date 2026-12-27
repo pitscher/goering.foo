@@ -1,9 +1,9 @@
 # The words of the start page. How to change them: docs/runbooks/change-a-text.md
 
-# The title in the browser's tab, and what search engines show under it.
+# The title in the browser's tab.
 title: "goering.foo: tools for admins and developers"
-description: Tools for admins and developers. Every tool runs on its own subdomain of goering.foo.
 
+# The words above the field. Search engines and link previews show the lead too.
 headline: Tools for admins and developers.
 lead: Every tool runs on its own subdomain of goering.foo. Bookmark this page to reach all of them.
 

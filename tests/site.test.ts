@@ -41,6 +41,24 @@ before(async () => {
 });
 after(() => server.close());
 
+const signs: Record<string, string> = {
+  "&amp;": "&",
+  "&#38;": "&",
+  "&quot;": '"',
+  "&#34;": '"',
+  "&#39;": "'",
+  "&lt;": "<",
+  "&gt;": ">",
+};
+/** The words of a piece of HTML: Astro escapes a text and an attribute differently. */
+const plain = (html = "") => html.replace(/&#?\w+;/g, (sign) => signs[sign]);
+
+/** What each <meta> with this name says on a page. */
+const meta = (path: string, name: string) =>
+  [...answers.get(path)!.text.matchAll(/<meta (.*?)="(.*?)" content="(.*?)">/g)]
+    .filter(([, , key]) => key === name)
+    .map(([, , , content]) => plain(content));
+
 test("every address that the site names is there, without a redirect", () => {
   for (const [path, { status }] of answers)
     assert.equal(status, path === unknown ? 404 : 200, path);
@@ -104,4 +122,15 @@ test("the footer keeps the space between its words and its link", () => {
       /tools by\s+goering\.io/,
       path,
     );
+});
+
+test("search engines and link previews get one description per page", () => {
+  for (const path of pages) {
+    const [description] = meta(path, "description");
+    assert.ok(description, path);
+    assert.deepEqual(meta(path, "description"), [description], path);
+    assert.deepEqual(meta(path, "og:description"), [description], path);
+  }
+  const lead = answers.get("/")!.text.match(/<\/h1>\s*<p>(.*?)<\/p>/)?.[1];
+  assert.deepEqual(meta("/", "description"), [plain(lead)]);
 });

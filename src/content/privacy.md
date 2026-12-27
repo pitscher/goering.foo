@@ -4,6 +4,9 @@
 # The title in the browser's tab, and the headline of the page.
 title: "goering.foo: Privacy"
 headline: Privacy
+
+# What search engines and link previews show of the page.
+description: goering.foo sets no cookie, runs no analytics and loads nothing from another site.
 ---
 
 What goering.foo keeps.

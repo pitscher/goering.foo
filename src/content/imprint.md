@@ -4,6 +4,9 @@
 # The title in the browser's tab, and the headline of the page.
 title: "goering.foo: Imprint"
 headline: Imprint
+
+# What search engines and link previews show of the page.
+description: goering.foo is a private project and not a paid service.
 ---
 
 ## Private project
