@@ -16,10 +16,10 @@ Every fact about a tool or a platform was looked up on 2026-12-25, those about t
 
 - The tool list, the effects setting, the words of the start page, Imprint and Privacy are content files of their own. Why: the owner changes them without touching code.
 - The tool list, the setting and the start page's words are YAML, the two texts Markdown. Why: Astro reads both without another package, and a comment in a YAML file can explain a value. Source: https://docs.astro.build/en/guides/content-collections/.
-- Five runbooks in `docs/runbooks/`, one screen each: change the tools, switch the effects, change a text, undo a release, update the dependencies. Why: the owner asked for brief instructions. Each comes with the change that makes it true.
-- The owner may commit content files straight to main on github.com, also from the phone. Everything else goes through a pull request, and so does everything Claude does outside the docs. Why: a small edit needs no review, and a red check still stops the deploy. `CLAUDE.md` (Git) takes the rule over with the first build; `.githooks/pre-push` stays as it is.
-- The build fails on a content file with a missing or unknown value. The gate adds what Astro lets through: a tool without an id, two tools with one id, an empty or missing list, an address that does not start with `https://`, a text that YAML cuts off at ` #`, and a Markdown file without words. Why: all of these built without an error (measured).
-- The page gives the tools an explicit order. Why: a collection does not keep the order of its file. Source: https://docs.astro.build/en/guides/content-collections/.
+- Four runbooks in `docs/runbooks/`, one screen each: change the tools, switch the effects, change a text, update the dependencies. A fifth, undo a release (Release), is not written yet. Why: the owner asked for brief instructions. Each comes with the change that makes it true.
+- The owner may commit content files straight to main on github.com, also from the phone. Everything else goes through a pull request, and so does everything Claude does outside the docs. Why: a small edit needs no review, and a red check still stops the deploy. `CLAUDE.md` (Git) holds the rule; `.githooks/pre-push` stays as it is.
+- The build fails on a content file with a missing or unknown value, and also on two tools with one id, an empty or missing list and an address that does not start with `https://` (`src/content.config.ts`). The gate adds what the build lets through: a text that YAML cuts off at ` #`, and a Markdown file without words. Why: without these rules all of them built without an error (measured).
+- The tools are one list in one file, and the page shows them in the order of that file. Why: a collection with one entry per tool does not keep the order of its file. Source: https://docs.astro.build/en/guides/content-collections/.
 - Astro's smart punctuation is off for Markdown. Why: the words reach the page as they are written. Source: https://docs.astro.build/en/guides/markdown-content/.
 
 ## Page
@@ -37,7 +37,7 @@ Every fact about a tool or a platform was looked up on 2026-12-25, those about t
 - Without JavaScript the theme picker shows as drawn and does nothing. Why: as Pasta has it (`docs/design-brief.md`, Pages).
 - Enter opens the selected tool also when nothing has the focus; on a focused link or button it does what that link or button does. Typing finds any part of a name, in upper or lower case. Why: the drawn Enter key suggests it.
 - `/` puts the cursor in the field from anywhere on the page, a deliberate exception to WCAG 2.1.4 (level A), which asks for a way to turn off or remap a one-character shortcut. Why: by accident it only moves the cursor. Source: https://www.w3.org/WAI/WCAG22/Understanding/character-key-shortcuts.html.
-- `Source on GitHub` stays in the footer. Why: the repository is public before the page is (Release).
+- `Source on GitHub` stays in the footer. Why: the repository is public (Release).
 
 ## Effects
 
@@ -51,7 +51,7 @@ Every fact about a tool or a platform was looked up on 2026-12-25, those about t
 ## Tests and gate
 
 - `scripts/check.sh` stays the one gate, locally and in CI: format, types, content, build, the search for inline code, tests. Why: "tested successfully" keeps one meaning.
-- All tests run with Node's own test runner. Why: Node 26 runs TypeScript files directly, so no test framework is needed (measured). Source: https://nodejs.org/api/typescript.html.
+- All tests in `tests/` run with Node's own test runner; the setup's own tests, `scripts/test-guards.sh` and `scripts/test-checks.sh`, are shell scripts. Why: Node 26 runs TypeScript files directly, so no test framework is needed (measured). Source: https://nodejs.org/api/typescript.html.
 - No browser runs in the gate. Why: the owner's decision for a lean setup, and installing browsers in CI can stall on a slow mirror. Source: https://github.com/actions/runner-images/issues/14823.
 - The tests ask the built site behind Wrangler over HTTP: addresses, status codes, headers, caching, and whether every address of its own that a page names is there. Why: `astro preview` applies neither the headers nor the policy (measured).
 - The content files are tested for the project's own rules, not for what YAML, Astro and its schema library refuse anyway. Why: every case that needs a build costs about a second.
@@ -70,28 +70,32 @@ Every fact about a tool or a platform was looked up on 2026-12-25, those about t
 - `live` asks again for up to two minutes before it turns red. Why: a new version takes up to a few seconds to reach every location. Source: https://developers.cloudflare.com/workers/versions-and-deployments/version-skew/.
 - Hosting is a Cloudflare Worker of static files without code, `goering-foo`: no suffix, because production is the only environment. Its `workers.dev` address, its preview addresses and its logs are off. Why: requests to static files are free and unlimited, and the page has one address. Source: https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/ and https://developers.cloudflare.com/workers/wrangler/configuration/.
 - Wrangler deploys, not Cloudflare's newer `cf`. Why: `cf build` 1.4.0 produces no output for a static Astro site without an adapter, and a local check with the real headers needs an experimental option (measured). Cloudflare recommends `cf` since 2026-12-08; `cf migrate` converts the configuration later. Source: https://developers.cloudflare.com/changelog/post/2026-12-08-general-availability/ and https://developers.cloudflare.com/cf/wrangler/.
-- The deploy token has the role `Editor` on this one Worker. The owner creates the Worker and enters the domain in the Cloudflare dashboard; `wrangler.jsonc` names no route. Why: a deploy can touch nothing else, and a token for one Worker can neither create it nor change its domain. Source: https://developers.cloudflare.com/workers/authorization/workers/.
+- The deploy token has the role `Editor` on this one Worker. The owner creates the Worker and enters the domain in the Cloudflare dashboard; `wrangler.jsonc` names no route. Why: a deploy can touch nothing else, and a token for one Worker can neither create it nor change its domain. The first deploys showed that such a token is enough (b242245, fa3dea3, c289170). Source: https://developers.cloudflare.com/workers/authorization/workers/.
 - The token and the account id are secrets of the GitHub environment `production`, which only main may use, and only the deploy step gets them. Why: no other branch and no pull request can read them. On the Free plan this needs a public repository. Source: https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments.
-- The repository is public before the first deploy. Why: the footer's link works from the first day.
+- The repository has been public since 2026-12-26, before the first deploy. Why: the footer's link worked from the first day.
 - main is protected against force pushes and deletion, and against nothing else. Why: the owner's direct edits and the docs commits keep working, and a red commit does not go live. Source: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets.
 - To undo a release, the owner rolls back in the Cloudflare dashboard at once and then reverts the commit. Why: the next deploy replaces a rollback; the last 100 versions are kept. Source: https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/.
-- `www.goering.foo` redirects to `goering.foo` through one DNS record and one redirect rule in the dashboard. Why: today it leads nowhere, and `_redirects` cannot do it. Source: https://developers.cloudflare.com/rules/url-forwarding/ and https://developers.cloudflare.com/workers/static-assets/redirects/.
+- `www.goering.foo` redirects to `goering.foo` through one DNS record and one redirect rule in the dashboard. Why: without them it leads nowhere, and `_redirects` cannot do it. It answers 301 and keeps the path (checked 2026-12-27). Source: https://developers.cloudflare.com/rules/url-forwarding/ and https://developers.cloudflare.com/workers/static-assets/redirects/.
 
 ## Updates
 
-- Dependabot opens one pull request a month with all minor and patch updates, one for each major version, and one for a security fix as soon as it is known; TypeScript 7 is ignored. The owner merges when the checks are green, a pull request for npm packages after one look at the pages on their machine, and the merge deploys. Why: no test sees a page that an update has broken; Wrangler had 51 releases in the last three months, Astro 22. Source: https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference.
+- Dependabot opens each month one pull request with all minor and patch updates of the npm packages, one for each major version of an npm package and one with all updates of the GitHub Actions, and a pull request for a security fix as soon as it is known; TypeScript 7 is ignored. The owner merges when the checks are green, a pull request for npm packages after one look at the pages on their machine, and the merge deploys. Why: no test sees a page that an update has broken; Wrangler had 51 releases in the last three months, Astro 22. Source: https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference.
 - The runbook covers the monthly pull request, a new major of Astro (`npx @astrojs/upgrade`) and Node. Why: Dependabot does not update Node. Source: https://docs.astro.build/en/upgrade-astro/.
 - `package.json` overrides two dependencies of svgo, `css-select` and `css-what`, until svgo asks for the fixed versions itself. Why: `npm audit` reports the versions that svgo asks for; Astro installs svgo, but this site never loads it, and npm's own fix would put Astro back to 5.15.9 (measured 2026-12-26). Source: https://github.com/svg/svgo/pull/2357.
 
 ## Order of the work
 
+All five are merged: 1 and 2 with 32e65a0, 3 with #1, 4 with #2, 5 with #3.
+
 1. Astro setup with the gate, and the start page.
 2. Imprint, Privacy and Not found.
-3. The deploy workflow and the check after it. goering.foo goes live here.
+3. The deploy workflow and the check after it. goering.foo went live here, on 2026-12-26.
 4. Snow. With it the privacy text also names the stopped effect that the browser remembers.
 5. Fireworks.
 
 ## Setup by the owner
+
+All of this is in place; the four steps were done before the first merge of the deploy workflow on 2026-12-26. The list stays as the record for a new setup.
 
 - GitHub: the two rules for main, the dependency graph, Dependabot alerts and security updates, push protection, and approval of workflow runs for all outside contributors. Source: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-security-and-analysis-settings-for-your-repository.
 - Before the first merge of the deploy workflow, in this order:
@@ -109,7 +113,7 @@ None.
 
 ## Open questions and risks
 
-- Does a token for one Worker deploy a site whose domain stands only in the dashboard? The docs say so; the first deploy shows it. The fallback is Cloudflare's template "Edit Cloudflare Workers", which could also change other Workers of the account.
-- Can the owner still commit on github.com with the two rules for main? The docs do not say it outright; the first edit shows it.
+- The first edit of a content file on github.com has not been made yet; the two rules for main forbid only deletion and force pushes, and a direct push to main passed (ebf077f).
+- Can "Re-run failed jobs" download the build of the earlier attempt? Not tried: no run on main has failed yet. If it cannot, "Re-run all jobs" is the way.
 - How the effects run on a real phone: seen on the live page only; `off` is the way back.
 - Are builds on macOS and in CI the same, byte for byte? Not tested, and not needed: the check after a deploy compares with the build of the same run.

@@ -27,7 +27,7 @@ Confirmed by the owner on 2026-12-25.
 - The theme follows the device; the picker overrides it, and the browser remembers the choice. Why: as Pasta has it.
 - A tool's state has a glyph and a word, never colour alone. Why: WCAG 1.4.1.
 - The page is set in JetBrains Mono at 400, 500 and 700, served by goering.foo itself. Text is 16/24 and small text 14/20; the field's text 20/28, on the phone 16/24; a headline 28/36, on the phone 20/28; a group headline 20/28, on the phone 16/24; the headline of the Not found page 48/56, on the tablet 32/40, on the phone 20/28. Why: the family's type, and no request goes to a third party.
-- The glyphs follow Lucide, some with its geometry. The first build adds its notice to `THIRD_PARTY_NOTICES.md`: ISC License, Copyright (c) 2026 Lucide Icons and Contributors; its icons from Feather MIT, Copyright (c) 2013-2023 Cole Bemis. Why: both licences ask for it.
+- The glyphs follow Lucide, some with its geometry. Its notice is in `THIRD_PARTY_NOTICES.md`: ISC License, Copyright (c) 2026 Lucide Icons and Contributors; its icons from Feather MIT, Copyright (c) 2013-2023 Cole Bemis. Why: both licences ask for it.
 
 ## Pages
 
@@ -43,7 +43,7 @@ Confirmed by the owner on 2026-12-25.
 - When a view is taller than the window, the space above the footer is at least the space under the top bar. Why: as Pasta has it; the artboards show it only through their fixed height.
 - The pages run no analytics, load nothing from another site and store only the picked theme and a stopped effect. Why: the owner decided against Cloudflare Web Analytics.
 - Imprint and Privacy speak for the landing page only. Why: every tool keeps its own.
-- The words on the Privacy artboards are a stand-in and do not ship, except those of the groups Cloudflare and Logs, which are the page's. The page follows the form of Pasta's privacy page: a sentence under the headline, then groups of one to three plain sentences; its words are in `src/content/privacy.md`.
+- The Privacy artboards are not the source of the page's words: the groups This page and Your browser differ from what ships, the rest is the page's. The page follows the form of Pasta's privacy page: a sentence under the headline, then groups of one to three plain sentences; its words are in `src/content/privacy.md`.
 - Not found is "Drop": the word `page` falls out of the headline once and lies in a heap under it. The fall ends 1.68 s after loading. Under reduced motion, in print and in forced colours the letters lie there from the start. Why: the owner's pick of five, against the recommendation of another.
 
 ## Effects
