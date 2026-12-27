@@ -5,13 +5,13 @@
      comment. Updated is what `date '+%Y-%m-%d %H:%M'` prints, never a guess. Phase is one
      of: setup, design, tech brief, work <slug>: build | review | pr. -->
 
-Updated: 2026-12-27 03:34 by main session
-Phase: work link-previews: build
+Updated: 2026-12-27 03:39 by main session
+Phase: work link-previews: review
 Branch: feat/link-previews
 
 ## Just done
 
-- The work note for step 6 of `docs/tech-brief.md`, Order of the work, is written: six checks, none met yet.
+- The build of step 6 of `docs/tech-brief.md`, Order of the work, meets all six checks of the work note; the gate is green at 3ea05f2.
 
 ## In progress
 
@@ -20,7 +20,7 @@ Branch: feat/link-previews
 
 ## Next
 
-- `/work step 3: implement and check`, the first brief (`Build it.`).
+- `/work step 4: review round 1 on ac1d0ab..HEAD`.
 
 ## Open questions for the owner
 
