@@ -1,8 +1,8 @@
 # Tech brief
 
-Confirmed by the owner on 2026-12-25.
+Confirmed by the owner on 2026-12-25; the section Search engines and link previews on 2026-12-27.
 
-Every fact about a tool or a platform was looked up on 2026-12-25, those about the deploy workflow on 2026-12-26; "measured" means a local test build of that day with Astro 7.5.3, Wrangler 4.177.0 and Node 26.11.1 on macOS.
+Every fact about a tool or a platform was looked up on 2026-12-25, those about the deploy workflow on 2026-12-26, those about search engines and link previews on 2026-12-27; "measured" means a local test build of that day with Astro 7.5.3, Wrangler 4.177.0 and Node 26.11.1 on macOS.
 
 ## Toolchain
 
@@ -29,7 +29,6 @@ Every fact about a tool or a platform was looked up on 2026-12-25, those about t
 - The script that sets the theme is a file of its own in `public/`, loaded in the head before the styles. Why: the page must not flash in the wrong theme. Source: https://docs.astro.build/en/guides/client-side-scripts/.
 - The addresses are `/imprint` and `/privacy`, without a slash at the end: `build.format` is `file`. Why: with Astro's default Cloudflare redirects `/imprint` to `/imprint/` (measured). Source: https://developers.cloudflare.com/workers/static-assets/routing/advanced/html-handling/.
 - `compressHTML` is `true`. Why: Astro 7's default drops the space between words and a link on separate lines (measured). Source: https://docs.astro.build/en/guides/upgrade-to/v7/.
-- `robots.txt` allows everything, and every page names its own address as canonical, except Not found, which names none; there is no sitemap. Why: search engines must find the page, four pages need no map, and Not found answers at every unknown address and has none of its own.
 - The layout switches at Pasta's widths, 1024 and 720 px, and the page stays usable at 320 px. Why: the tools share one look, and WCAG 1.4.10 asks for 320 px. Source: https://www.w3.org/TR/WCAG22/.
 - Under 362 px the top bar shrinks to one row and the footer to the two rows of the phone artboard, with smaller text and gaps, so that no row wraps. Why: the owner's decision, against the recommendation to wrap them; smaller touch targets, and text that a visitor enlarges can be cut off there, are accepted.
 - Key caps and the key hint show on `(hover: hover) and (pointer: fine)`. Why: no media feature can detect a keyboard, so a mouse stands for it. Source: https://drafts.csswg.org/mediaqueries-5/.
@@ -38,6 +37,19 @@ Every fact about a tool or a platform was looked up on 2026-12-25, those about t
 - Enter opens the selected tool also when nothing has the focus; on a focused link or button it does what that link or button does. Typing finds any part of a name, in upper or lower case. Why: the drawn Enter key suggests it.
 - `/` puts the cursor in the field from anywhere on the page, a deliberate exception to WCAG 2.1.4 (level A), which asks for a way to turn off or remap a one-character shortcut. Why: by accident it only moves the cursor. Source: https://www.w3.org/WAI/WCAG22/Understanding/character-key-shortcuts.html.
 - `Source on GitHub` stays in the footer. Why: the repository is public (Release).
+
+## Search engines and link previews
+
+- The aim is that a search for goering.foo by its name finds the landing page with the right title and text; nothing is built to rank for generic searches. Why: the page is the door people bookmark (`docs/product-brief.md`, goering.foo and its users), and its text is one short list.
+- Only the landing page is offered to search engines; a tool decides in its own repository whether it is indexed, and Pasta is not. Why: the tools keep their own, as they do for Imprint and Privacy.
+- `robots.txt` allows everything, and every page names its own address as canonical, except Not found, which names none; there is no sitemap. Why: search engines must find the page, and Not found answers at every unknown address and has none of its own. Google names a small site whose pages link each other as one that may not need a sitemap, and by the protocol a sitemap holds addresses of its own host only, so it could not list the tools. Source: https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview and https://www.sitemaps.org/protocol.html.
+- Every page with an address has one description in its content file; it is the meta description and the `og:description`. Why: Google asks for a description that fits the page, WhatsApp for one that is not empty, and one sentence has one home. Source: https://developers.google.com/search/docs/appearance/snippet and https://developers.facebook.com/documentation/business-messaging/whatsapp/link-previews.
+- Every page with an address carries the Open Graph tags `og:title`, `og:description`, `og:url` with the canonical address, `og:type` `website`, `og:site_name` `goering.foo` and `og:image` with its width, height and alternative text, and `twitter:card` `summary_large_image`; Not found carries none. Why: LinkedIn, WhatsApp and Slack build the preview of a shared link from these tags, Discord shows the image large only with that card, and Google reads `og:site_name` for the site's name. Source: https://ogp.me/, https://www.linkedin.com/help/linkedin/answer/a521928, https://docs.slack.dev/messaging/unfurling-links-in-messages/, https://docs.discord.com/developers/link-previews/overview.md and https://developers.google.com/search/docs/appearance/site-names.
+- One image serves all three pages: 1200 x 630 px, PNG, under 600 KB, and its address changes when the image does. Why: the owner's decision, against the recommendation of tags without an image. Facebook asks for at least 1200 x 630 px and keeps an image until its address changes, WhatsApp asks for under 600 KB, and Facebook and Mastodon take no SVG. Source: https://developers.facebook.com/documentation/sharing/webmasters, https://developers.facebook.com/documentation/sharing/webmasters/images and https://raw.githubusercontent.com/mastodon/mastodon/main/app/models/preview_card.rb.
+- The image and the words, which are the two new descriptions, the title of the previews and the image's alternative text, come from a design session before the build (`docs/design-brief.md`). Why: the owner's decision.
+- No structured data. Why: JSON-LD is an inline script, which the gate refuses (Page), and `og:site_name` is the other signal that Google names for the site's name.
+- No new icon file, no IndexNow and no Crawler Hints. Why: Google takes the `apple-touch-icon` of 180 px; IndexNow is for pages that change often and needs a key file and a step in the deploy; Cloudflare sends no hint where a Worker runs, and whether a Worker of static files counts is not verified. Source: https://developers.google.com/search/docs/appearance/favicon-in-search, https://www.indexnow.org/faq and https://developers.cloudflare.com/cache/advanced-configuration/crawler-hints/.
+- The owner's part, outside this repository: goering.foo is a Domain property in Google Search Console, verified by a TXT record in the DNS zone that must stay, and is imported into Bing Webmaster Tools; goering.io links to goering.foo, and the GitHub repository names it as its website. Why: Google and Bing find a new site through links from pages they already know, and only the two consoles show whether a page is indexed. Source: https://developers.google.com/search/docs/fundamentals/seo-starter-guide, https://support.google.com/webmasters/answer/9008080 and https://blogs.bing.com/webmaster/september-2019/Import-sites-from-Search-Console-to-Bing-Webmaster-Tools.
 
 ## Effects
 
@@ -85,13 +97,14 @@ Every fact about a tool or a platform was looked up on 2026-12-25, those about t
 
 ## Order of the work
 
-All five are merged: 1 and 2 with 32e65a0, 3 with #1, 4 with #2, 5 with #3.
+The first five are merged: 1 and 2 with 32e65a0, 3 with #1, 4 with #2, 5 with #3. The sixth is not built yet.
 
 1. Astro setup with the gate, and the start page.
 2. Imprint, Privacy and Not found.
 3. The deploy workflow and the check after it. goering.foo went live here, on 2026-12-26.
 4. Snow. With it the privacy text also names the stopped effect that the browser remembers.
 5. Fireworks.
+6. The descriptions and the link previews (Search engines and link previews), after the design session for the image and the words.
 
 ## Setup by the owner
 
@@ -117,3 +130,5 @@ None.
 - Can "Re-run failed jobs" download the build of the earlier attempt? Not tried: no run on main has failed yet. If it cannot, "Re-run all jobs" is the way.
 - How the effects run on a real phone: seen on the live page only; `off` is the way back.
 - Are builds on macOS and in CI the same, byte for byte? Not tested, and not needed: the check after a deploy compares with the build of the same run.
+- The owner's part for search engines: the TXT record of Search Console is in the DNS zone (checked 2026-12-27). The link on goering.io and the repository's website field are not set yet (checked 2026-12-27), and whether a crawler follows that field is not verified. The import into Bing Webmaster Tools is not checked: it leaves no trace on the site.
+- What X needs for a card is not verified: its documentation of cards is offline. How Signal and Telegram build a preview is not verified either.
