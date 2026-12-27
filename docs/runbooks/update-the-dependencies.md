@@ -16,7 +16,7 @@ Dependabot opens the pull requests by itself: one with all small updates of the 
 
 4. Open <http://localhost:8787> and try:
    - The start page: type a part of a tool's name, and the list narrows. Empty the field: the up and down keys move the mark from one open tool to the next, if there is more than one, and Enter opens the marked one. Go back, press Dark and then Light at the top: the colours change, and a reload keeps them. Press System to end.
-   - The snow, if `src/content/effects.yaml` says `snow` and your device is not set to reduced motion: it falls behind the start page. The button with the snowflake stops it, a reload keeps it stopped, and the next press starts it again.
+   - The effect, if your device is not set to reduced motion and `src/content/effects.yaml` has one for today (its values: [Switch the effects](switch-the-effects.md)): snow or fireworks behind the start page. The button at the top with the snowflake or the rocket stops it, a reload keeps it stopped, and the next press starts it again.
    - Imprint and Privacy, in the footer: headline, text and footer look as before.
    - <http://localhost:8787/nowhere>: "There is no page at this address.", and the word "page" has fallen out of the line.
 5. Stop the server with Ctrl+C. All fine: merge with "Squash and merge". Something is off: `/work <what you saw>`, typed on this branch.

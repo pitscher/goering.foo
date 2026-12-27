@@ -43,7 +43,9 @@ Every fact about a tool or a platform was looked up on 2026-12-25, those about t
 
 - One setting with the values `off`, `snow`, `fireworks` and `auto`; the two effects never run together. Why: the phone has a place for one control.
 - `auto` shows snow from 1 December to 6 January, and in its place fireworks on 31 December and 1 January, by the visitor's own clock. Why: the page is static, so the browser compares the date.
+- The browser compares the date once, when the page loads; a tab left open over midnight keeps its effect until a reload. Why: the owner's decision.
 - While an effect runs, a shadow in the ground colour fills the gap at the focus ring, and under 720 px the control stands under the top bar, also under 362 px, so the bar keeps its one row. Why: the owner's decisions; what they look like is in `docs/design-brief.md` (Effects).
+- The fireworks have three fixed sets of sizes and places, those of the artboards: the phone's under 720 px, the tablet's under 1024 px, the desktop's above. A place is a share of the window's width and height. Why: the owner's decision; these are the widths at which the layout switches.
 - To see an effect out of season, the owner sets it in the content file locally. Why: no address parameter is needed.
 
 ## Tests and gate
@@ -53,7 +55,7 @@ Every fact about a tool or a platform was looked up on 2026-12-25, those about t
 - No browser runs in the gate. Why: the owner's decision for a lean setup, and installing browsers in CI can stall on a slow mirror. Source: https://github.com/actions/runner-images/issues/14823.
 - The tests ask the built site behind Wrangler over HTTP: addresses, status codes, headers, caching, and whether every address of its own that a page names is there. Why: `astro preview` applies neither the headers nor the policy (measured).
 - The content files are tested for the project's own rules, not for what YAML, Astro and its schema library refuse anyway. Why: every case that needs a build costs about a second.
-- No test covers the look of the pages or their scripts: the field, the keys, the theme picker, the effects' control. The owner checks by eye in the local test what a change can affect. Firefox and Safari are not tested. Why: the owner's decision, against the recommendation of a small test in an emulated page. It is accepted that nothing turns red when an update breaks one of them.
+- No test covers the look of the pages or their scripts: the field, the keys, the theme picker, the effects and their control. The one exception is the function that turns a date into the effect of `auto`: a test checks its days all year. The owner checks by eye in the local test what a change can affect. Firefox and Safari are not tested. Why: the owner's decision, against the recommendation of a small test in an emulated page. It is accepted that nothing turns red when an update breaks one of them.
 - CI is one workflow. Its job `check` first scans the history for secrets, then runs the gate; on main `deploy` and `live` follow (Release). Each job stops after 5 minutes. Why: every download is a chance to stall, and a stalled one must not hold a run for long.
 - One command builds the site and serves it on the owner's machine with the real headers; other devices are simulated in the browser's developer tools. No test on a real phone. Why: the owner's decision, against the recommendation: the simulation is enough. It shows neither a phone's speed nor Safari. Source: https://developer.chrome.com/docs/devtools/device-mode.
 - `npm audit` is not part of the gate. Why: a new advisory would turn the gate red, and so stop a deploy, without a change of ours.
@@ -103,10 +105,7 @@ Every fact about a tool or a platform was looked up on 2026-12-25, those about t
 
 ## Proposed by Claude, not decided
 
-The owner has not seen these. The work note of the change that needs one puts it to the owner.
-
-- Between the drawn widths, a burst takes the places and sizes of the nearest layout: phone under 720 px, tablet under 1024 px, desktop above.
-- The rule that turns a date into the effect of `auto` is a function of its own that takes the date, so that Node's test runner checks its days all year.
+None.
 
 ## Open questions and risks
 
