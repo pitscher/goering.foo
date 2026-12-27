@@ -11,7 +11,8 @@ const live = "https://goering.foo";
 const server = createTestHarness({
   workers: [{ configPath: "./wrangler.jsonc" }],
 });
-/** The answers at the addresses above and at every address of the site that they name. */
+/** The answers at the addresses above and at every address of the site that they name
+ * in href, src or url(). */
 const answers = new Map<
   string,
   { status: number; headers: Headers; text: string }
