@@ -5,14 +5,14 @@
      comment. Updated is what `date '+%Y-%m-%d %H:%M'` prints, never a guess. Phase is one
      of: setup, design, tech brief, work <slug>: build | review | pr. -->
 
-Updated: 2026-12-27 03:40 by main session
-Phase: work link-previews: build
+Updated: 2026-12-27 03:41 by main session
+Phase: work link-previews: review
 Branch: feat/link-previews
 
 ## Just done
 
 - The build of step 6 of `docs/tech-brief.md`, Order of the work, meets all six checks of the work note; the gate is green at 3ea05f2.
-- Review round 1 on ac1d0ab..fdaca66: FINDINGS, 1 BLOCKING (a test comment the change made false), 0 REMOVE.
+- Review round 1 on ac1d0ab..fdaca66: FINDINGS, 1 BLOCKING (a test comment the change made false), 0 REMOVE; fixed in c87199f, the gate is green there.
 
 ## In progress
 
@@ -21,7 +21,7 @@ Branch: feat/link-previews
 
 ## Next
 
-- `/work step 3: fix the open findings of round 1`, then review round 2 on fdaca66..HEAD.
+- `/work step 4: review round 2 on fdaca66..HEAD`.
 
 ## Open questions for the owner
 
