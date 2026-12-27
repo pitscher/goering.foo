@@ -10,7 +10,12 @@ const { title, headline, description } = imprint.data;
 const { Content } = await render(imprint);
 ---
 
-<Page path="/imprint" title={title} description={description}>
+<Page
+  path="/imprint"
+  title={title}
+  headline={headline}
+  description={description}
+>
   <article>
     <h1>{headline}</h1>
     <Content />

@@ -5,12 +5,16 @@ import Logo from "../assets/logo.svg";
 import ThemePicker from "../components/ThemePicker.astro";
 
 interface Props {
+  /** The title in the browser's tab. */
+  title: string;
   /** The page's address without the site, such as "/". Not found has none. */
   path?: string;
-  title: string;
+  /** What link previews show as the title. */
+  headline?: string;
   description?: string;
 }
-const { path, title, description } = Astro.props;
+const { title, path, headline, description } = Astro.props;
+const address = path && new URL(path, Astro.site);
 const current = (link: string) => (link === path ? "page" : undefined);
 ---
 
@@ -20,13 +24,18 @@ const current = (link: string) => (link === path ? "page" : undefined);
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
-    {description && (
+    {address && (
       <>
         <meta name="description" content={description} />
+        <link rel="canonical" href={address} />
+        <meta property="og:title" content={headline} />
         <meta property="og:description" content={description} />
+        <meta property="og:url" content={address} />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="goering.foo" />
+        <meta name="twitter:card" content="summary_large_image" />
       </>
     )}
-    {path && <link rel="canonical" href={new URL(path, Astro.site)} />}
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

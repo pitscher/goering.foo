@@ -1,7 +1,8 @@
 ---
 # The words of the page Privacy. How to change them: docs/runbooks/change-a-text.md
 
-# The title in the browser's tab, and the headline of the page.
+# The title in the browser's tab, and the headline of the page. Link previews show
+# the headline as their title.
 title: "goering.foo: Privacy"
 headline: Privacy
 

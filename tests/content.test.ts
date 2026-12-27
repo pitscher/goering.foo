@@ -67,12 +67,17 @@ test("the list and a text reach the page as they are written", () => {
   );
   const text = page("privacy").replace(/&quot;|&#34;/g, '"');
   assert.ok(text.replace(/&#39;/g, "'").includes(words), text);
-  for (const [name, description] of [
-    ["imprint", "It's one."],
-    ["privacy", "It's two."],
+  for (const [name, title, headline, description] of [
+    ["imprint", "A", "B", "It's one."],
+    ["privacy", "D", "E", "It's two."],
   ])
-    for (const key of ["description", "og:description"])
-      assert.ok(page(name).includes(`"${key}" content="${description}"`), name);
+    for (const part of [
+      `<title>${title}</title>`,
+      `"og:title" content="${headline}"`,
+      `"description" content="${description}"`,
+      `"og:description" content="${description}"`,
+    ])
+      assert.ok(page(name).includes(part), `${name}: ${part}`);
 });
 
 test("each effect puts its layer and one control on the start page only", () => {

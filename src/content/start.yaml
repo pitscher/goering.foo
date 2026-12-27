@@ -3,7 +3,8 @@
 # The title in the browser's tab.
 title: "goering.foo: tools for admins and developers"
 
-# The words above the field. Search engines and link previews show the lead too.
+# The words above the field. Link previews show the headline as their title and the lead under it,
+# and search engines show the lead.
 headline: Tools for admins and developers.
 lead: Every tool runs on its own subdomain of goering.foo. Bookmark this page to reach all of them.
 

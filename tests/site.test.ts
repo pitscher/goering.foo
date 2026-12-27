@@ -134,3 +134,18 @@ test("search engines and link previews get one description per page", () => {
   const lead = answers.get("/")!.text.match(/<\/h1>\s*<p>(.*?)<\/p>/)?.[1];
   assert.deepEqual(meta("/", "description"), [plain(lead)]);
 });
+
+test("a link preview names the page, its canonical address and the site", () => {
+  for (const path of pages) {
+    const headline = answers.get(path)!.text.match(/<h1>(.*?)<\/h1>/)?.[1];
+    assert.ok(headline, path);
+    for (const [name, content] of [
+      ["og:title", plain(headline)],
+      ["og:url", live + path],
+      ["og:type", "website"],
+      ["og:site_name", "goering.foo"],
+      ["twitter:card", "summary_large_image"],
+    ])
+      assert.deepEqual(meta(path, name), [content], `${path} ${name}`);
+  }
+});

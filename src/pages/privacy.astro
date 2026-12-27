@@ -10,7 +10,12 @@ const { title, headline, description } = privacy.data;
 const { Content } = await render(privacy);
 ---
 
-<Page path="/privacy" title={title} description={description}>
+<Page
+  path="/privacy"
+  title={title}
+  headline={headline}
+  description={description}
+>
   <article>
     <h1>{headline}</h1>
     <Content />
