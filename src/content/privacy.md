@@ -1,9 +1,13 @@
 ---
 # The words of the page Privacy. How to change them: docs/runbooks/change-a-text.md
 
-# The title in the browser's tab, and the headline of the page.
+# The title in the browser's tab, and the headline of the page. Link previews show
+# the headline as their title.
 title: "goering.foo: Privacy"
 headline: Privacy
+
+# What search engines and link previews show of the page.
+description: goering.foo sets no cookie, runs no analytics and loads nothing from another site.
 ---
 
 What goering.foo keeps.

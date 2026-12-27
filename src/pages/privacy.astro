@@ -6,11 +6,16 @@ import "../styles/text.css";
 
 const privacy = await getEntry("texts", "privacy");
 if (!privacy) throw new Error("src/content/privacy.md is missing.");
-const { title, headline } = privacy.data;
+const { title, headline, description } = privacy.data;
 const { Content } = await render(privacy);
 ---
 
-<Page path="/privacy" title={title}>
+<Page
+  path="/privacy"
+  title={title}
+  headline={headline}
+  description={description}
+>
   <article>
     <h1>{headline}</h1>
     <Content />

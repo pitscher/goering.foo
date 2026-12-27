@@ -16,6 +16,7 @@ In `start.yaml`, and between the two lines `---` of a Markdown file:
 
 - Every text is needed; none may be empty, and no new ones can be added here.
 - A text with ` #` or `: ` in it needs double quotes around it: `"goering.foo: tools"`.
+- `headline` is also the title of a link preview. `lead` in `start.yaml` and `description` in a Markdown file are the words that search engines and link previews show under the title.
 - In `key_hint`, square brackets draw a key: `[Enter]`.
 - In `matches`, `{count}` becomes the number of tools.
 
@@ -24,4 +25,4 @@ Under the second `---` of a Markdown file stands the text of the page:
 - An empty line starts a new paragraph, and `## ` at the start of a line makes a headline.
 - Quotes, dashes and dots reach the page as you type them.
 
-The words of the top bar, the footer and the page Not found are part of the code: ask for a change with `/work`.
+The words of the top bar, the footer and the page Not found, and the words that describe the picture of a link preview, are part of the code: ask for a change with `/work`.

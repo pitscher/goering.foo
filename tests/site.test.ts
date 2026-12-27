@@ -11,7 +11,8 @@ const live = "https://goering.foo";
 const server = createTestHarness({
   workers: [{ configPath: "./wrangler.jsonc" }],
 });
-/** The answers at the addresses above and at every address of the site that they name. */
+/** The answers at the addresses above and at every address of the site that they name
+ * in href, src or url(). */
 const answers = new Map<
   string,
   { status: number; headers: Headers; text: string }
@@ -40,6 +41,24 @@ before(async () => {
   }
 });
 after(() => server.close());
+
+const signs: Record<string, string> = {
+  "&amp;": "&",
+  "&#38;": "&",
+  "&quot;": '"',
+  "&#34;": '"',
+  "&#39;": "'",
+  "&lt;": "<",
+  "&gt;": ">",
+};
+/** The words of a piece of HTML: Astro escapes a text and an attribute differently. */
+const plain = (html = "") => html.replace(/&#?\w+;/g, (sign) => signs[sign]);
+
+/** What each <meta> with this name says on a page. */
+const meta = (path: string, name: string) =>
+  [...answers.get(path)!.text.matchAll(/<meta (.*?)="(.*?)" content="(.*?)">/g)]
+    .filter(([, , key]) => key === name)
+    .map(([, , , content]) => plain(content));
 
 test("every address that the site names is there, without a redirect", () => {
   for (const [path, { status }] of answers)
@@ -104,4 +123,77 @@ test("the footer keeps the space between its words and its link", () => {
       /tools by\s+goering\.io/,
       path,
     );
+});
+
+test("search engines and link previews get one description per page", () => {
+  for (const path of pages) {
+    const [description] = meta(path, "description");
+    assert.ok(description, path);
+    assert.deepEqual(meta(path, "description"), [description], path);
+    assert.deepEqual(meta(path, "og:description"), [description], path);
+  }
+  const lead = answers.get("/")!.text.match(/<\/h1>\s*<p>(.*?)<\/p>/)?.[1];
+  assert.deepEqual(meta("/", "description"), [plain(lead)]);
+});
+
+test("a link preview names the page, its canonical address and the site", () => {
+  for (const path of pages) {
+    const headline = answers.get(path)!.text.match(/<h1>(.*?)<\/h1>/)?.[1];
+    assert.ok(headline, path);
+    for (const [name, content] of [
+      ["og:title", plain(headline)],
+      ["og:url", live + path],
+      ["og:type", "website"],
+      ["og:site_name", "goering.foo"],
+      ["twitter:card", "summary_large_image"],
+    ])
+      assert.deepEqual(meta(path, name), [content], `${path} ${name}`);
+  }
+});
+
+test("the pages share one preview image, whose name holds a hash", () => {
+  const [image] = meta("/", "og:image");
+  assert.match(
+    image,
+    /^https:\/\/goering\.foo\/_astro\/[\w-]+\.[\w-]{8}\.png$/,
+  );
+  for (const path of pages)
+    for (const [name, content] of [
+      ["og:image", image],
+      ["og:image:width", "1200"],
+      ["og:image:height", "630"],
+      [
+        "og:image:alt",
+        "The logo of goering.foo: a dark tile with two angle brackets around a mint knot.",
+      ],
+    ])
+      assert.deepEqual(meta(path, name), [content], `${path} ${name}`);
+});
+
+test("the preview image is the design's master, and browsers keep it", async () => {
+  const [image] = meta("/", "og:image");
+  const response = await server.fetch(new URL(image).pathname);
+  assert.equal(response.status, 200);
+  assert.equal(
+    response.headers.get("cache-control"),
+    "public, max-age=31536000, immutable",
+  );
+  const body = Buffer.from(await response.arrayBuffer());
+  assert.ok(body.equals(readFileSync("docs/design/link-preview.png")));
+  assert.equal(body.toString("latin1", 1, 4), "PNG");
+  // A PNG names its width and height at these places.
+  assert.deepEqual([body.readUInt32BE(16), body.readUInt32BE(20)], [1200, 630]);
+  assert.ok(body.length < 600_000);
+});
+
+test("the head of Not found names no address and has no link preview", () => {
+  const head = answers.get(unknown)!.text.split("</head>")[0];
+  assert.match(head, /<title>goering\.foo: Not found<\/title>/);
+  assert.deepEqual(head.match(/<(?:meta|link rel="(?!stylesheet)).*?>/g), [
+    '<meta charset="utf-8">',
+    '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    '<link rel="icon" href="/favicon.ico" sizes="32x32">',
+    '<link rel="icon" href="/icon.svg" type="image/svg+xml">',
+    '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
+  ]);
 });

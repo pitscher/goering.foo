@@ -6,11 +6,16 @@ import "../styles/text.css";
 
 const imprint = await getEntry("texts", "imprint");
 if (!imprint) throw new Error("src/content/imprint.md is missing.");
-const { title, headline } = imprint.data;
+const { title, headline, description } = imprint.data;
 const { Content } = await render(imprint);
 ---
 
-<Page path="/imprint" title={title}>
+<Page
+  path="/imprint"
+  title={title}
+  headline={headline}
+  description={description}
+>
   <article>
     <h1>{headline}</h1>
     <Content />
