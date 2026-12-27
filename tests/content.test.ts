@@ -67,33 +67,44 @@ test("the list and a text reach the page as they are written", () => {
   assert.ok(text.replace(/&#39;/g, "'").includes(words), text);
 });
 
-test("the effect snow puts its layers, its control and one script on the start page only", () => {
+test("each effect puts its layer and one control on the start page only", () => {
   const scripts = () =>
     [...page("index").matchAll(/<script\b.*?\ssrc="(.*?)"/g)].map(
       ([, src]) => src,
     );
-  /** How many layers and controls each page holds. */
+  /** Which parts of the effects each page holds. */
   const parts = () =>
-    ["index", "imprint", "privacy", "404"].map((name) => [
-      page(name).match(/class="flakes/g)?.length ?? 0,
-      page(name).match(/class="effect-switch/g)?.length ?? 0,
-    ]);
-  const none = [0, 0];
+    ["index", "imprint", "privacy", "404"].map((name) =>
+      page(name).match(/(?<=class=")(?:snow|fireworks|effect-switch)\b/g),
+    );
+  const build = (effect: string) => {
+    const { status, output } = run("build", {
+      "effects.yaml": `effect: ${effect}\n`,
+    });
+    assert.equal(status, 0, output);
+    return { parts: parts(), scripts: scripts() };
+  };
+  const off = build("off");
+  assert.deepEqual(off.parts, [null, null, null, null]);
 
-  const snow = run("build", { "effects.yaml": "effect: snow\n" });
-  assert.equal(snow.status, 0, snow.output);
-  assert.deepEqual(parts(), [[2, 1], none, none, none]);
-  const withSnow = scripts();
-
-  const off = run("build", { "effects.yaml": "effect: off\n" });
-  assert.equal(off.status, 0, off.output);
-  assert.deepEqual(parts(), [none, none, none, none]);
-  const own = withSnow.filter((script) => !scripts().includes(script));
-  assert.equal(own.length, 1);
-  assert.deepEqual(
-    scripts(),
-    withSnow.filter((script) => script !== own[0]),
-  );
+  for (const [effect, layers] of [
+    ["snow", ["snow"]],
+    ["fireworks", ["fireworks"]],
+    ["auto", ["snow", "fireworks"]],
+  ] as const) {
+    const on = build(effect);
+    assert.deepEqual(
+      on.parts,
+      [[...layers, "effect-switch"], null, null, null],
+      effect,
+    );
+    assert.ok(on.scripts.length > off.scripts.length, effect);
+    assert.deepEqual(
+      on.scripts.filter((script) => off.scripts.includes(script)),
+      off.scripts,
+      effect,
+    );
+  }
 });
 
 test("the build refuses a wrong value, a text of spaces and an id used twice", () => {
@@ -121,7 +132,7 @@ test("the build refuses an empty list", () => {
 });
 
 test("the build refuses a missing effects file and an unknown effect, and names the file", () => {
-  for (const text of [undefined, "effect: fireworks\n"]) {
+  for (const text of [undefined, "effect: rain\n"]) {
     const { status, output } = run("build", { "effects.yaml": text });
     assert.notEqual(status, 0, output);
     assert.match(output, /src\/content\/effects\.yaml/);

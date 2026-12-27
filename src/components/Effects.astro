@@ -1,0 +1,28 @@
+---
+// The effects of the start page: the layer of each one that the setting may show, and the one
+// control that stops and restarts whichever runs.
+import Icon from "./Icon.astro";
+
+interface Props {
+  setting: "snow" | "fireworks" | "auto";
+}
+const { setting } = Astro.props;
+const effects = (["snow", "fireworks"] as const).filter(
+  (effect) => setting === "auto" || setting === effect,
+);
+---
+
+{effects.includes("snow") && <div class="snow" aria-hidden="true">
+  <div class="flakes near"></div>
+  <div class="flakes far"></div>
+</div>}
+{effects.includes("fireworks") && (
+  <div class="fireworks" aria-hidden="true"></div>
+)}
+<button type="button" class="effect-switch" data-setting={setting} hidden>
+  {effects.map((effect) => <span data-glyphs={effect}>
+    <Icon name={effect} />
+    <Icon name={`${effect}-stopped`} />
+  </span>)}
+</button>
+<script src="../scripts/effects.ts"></script>

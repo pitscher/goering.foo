@@ -1,3 +1,3 @@
-# The effect that runs behind the start page: off or snow.
+# The effect that runs behind the start page: off, snow, fireworks or auto, which goes by the date.
 # How to switch it: docs/runbooks/switch-the-effects.md
-effect: snow
+effect: auto
