@@ -168,3 +168,19 @@ test("the pages share one preview image, whose name holds a hash", () => {
     ])
       assert.deepEqual(meta(path, name), [content], `${path} ${name}`);
 });
+
+test("the preview image is the design's master, and browsers keep it", async () => {
+  const [image] = meta("/", "og:image");
+  const response = await server.fetch(new URL(image).pathname);
+  assert.equal(response.status, 200);
+  assert.equal(
+    response.headers.get("cache-control"),
+    "public, max-age=31536000, immutable",
+  );
+  const body = Buffer.from(await response.arrayBuffer());
+  assert.ok(body.equals(readFileSync("docs/design/link-preview.png")));
+  assert.equal(body.toString("latin1", 1, 4), "PNG");
+  // A PNG names its width and height at these places.
+  assert.deepEqual([body.readUInt32BE(16), body.readUInt32BE(20)], [1200, 630]);
+  assert.ok(body.length < 600_000);
+});
