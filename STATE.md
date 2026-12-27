@@ -5,23 +5,22 @@
      comment. Updated is what `date '+%Y-%m-%d %H:%M'` prints, never a guess. Phase is one
      of: setup, design, tech brief, work <slug>: build | review | pr. -->
 
-Updated: 2026-12-27 03:19 by main session
-Phase: design
-Branch: main
+Updated: 2026-12-27 03:34 by main session
+Phase: work link-previews: build
+Branch: feat/link-previews
 
 ## Just done
 
-- An interview on search engines and link previews is finished and confirmed; its decisions are in `docs/tech-brief.md`, Search engines and link previews.
-- The sitemap stays out; every page with an address gets a description and Open Graph tags with one preview image.
-- A design session set the picture and the words of the link previews: `docs/design-brief.md` (Position and voice, Logo), masters `docs/design/link-preview.svg` and `link-preview.png`.
+- The work note for step 6 of `docs/tech-brief.md`, Order of the work, is written: six checks, none met yet.
 
 ## In progress
 
-Nothing.
+- Work note: tmp/work-link-previews.md
+- Open findings: tmp/review-feat-link-previews.md, Build - 2026-12-27
 
 ## Next
 
-- `/work descriptions and link previews`: step 6 of `docs/tech-brief.md`, Order of the work.
+- `/work step 3: implement and check`, the first brief (`Build it.`).
 
 ## Open questions for the owner
 
