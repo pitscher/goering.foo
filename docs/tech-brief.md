@@ -128,7 +128,7 @@ None.
 
 - The first edit of a content file on github.com has not been made yet; the two rules for main forbid only deletion and force pushes, and a direct push to main passed (ebf077f).
 - Can "Re-run failed jobs" download the build of the earlier attempt? Not tried: no run on main has failed yet. If it cannot, "Re-run all jobs" is the way.
-- How the snow runs on a real phone: seen on the live page only; `off` is the way back. The fireworks work on phones and in other browsers (the owner's check, 2026-12-31).
+- How the snow runs on a real phone: seen on the live page only; `off` is the way back.
 - Are builds on macOS and in CI the same, byte for byte? Not tested, and not needed: the check after a deploy compares with the build of the same run.
 - The owner's part for search engines: the TXT record of Search Console is in the DNS zone (checked 2026-12-27). The link on goering.io and the repository's website field are not set yet (checked 2026-12-27), and whether a crawler follows that field is not verified. The import into Bing Webmaster Tools is not checked: it leaves no trace on the site.
 - What X needs for a card is not verified: its documentation of cards is offline. How Signal and Telegram build a preview is not verified either.
