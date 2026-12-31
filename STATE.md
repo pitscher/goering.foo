@@ -5,25 +5,24 @@
      comment. Updated is what `date '+%Y-%m-%d %H:%M'` prints, never a guess. Phase is one
      of: setup, design, tech brief, work <slug>: build | review | pr. -->
 
-Updated: 2026-12-31 11:53 by main session
-Phase: work claude-md-up-to-date: pr
-Branch: docs/claude-md-up-to-date
+Updated: 2026-12-31 12:16 by main session
+Phase: work pipeline-economics: pr
+Branch: ci/pipeline-economics
 
 ## Just done
 
-- The descriptions and link previews are merged (#4): all six steps of `docs/tech-brief.md`, Order of the work, are on main.
-- `CLAUDE.md` and the two briefs are corrected; all four checks of the work note are met.
-- Review round 1 on 9950b84..520e455: FINDINGS, 0 BLOCKING, 1 REMOVE (a fact that stood in both briefs); fixed in 0feb9ac.
-- Review round 2 on 520e455..ac8eedd: PASS, no findings.
+- `CLAUDE.md` and the two briefs are up to date on main (#5).
+- The leaner CI is built: checks 1 to 5 of the work note are met; 1 and 2 show only in the first runs on GitHub. The gate takes 14.6 s on this Mac, was 31 s.
+- Review round 1 on 241a804..64af66a: PASS, 0 BLOCKING, 0 REMOVE, 2 notes.
 
 ## In progress
 
-- Work note: tmp/work-claude-md-up-to-date.md
-- Open findings: none (tmp/review-docs-claude-md-up-to-date.md)
+- Work note: tmp/work-pipeline-economics.md
+- Open findings: none (tmp/review-ci-pipeline-economics.md)
 
 ## Next
 
-- You read the diff in the pull request of `docs/claude-md-up-to-date`, merge, then `/where`; a change first: `/work <what>`.
+- You test locally (steps: the pull request of `ci/pipeline-economics`), merge, then `/where`; a change first: `/work <what>`.
 
 ## Open questions for the owner
 

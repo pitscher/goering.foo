@@ -61,6 +61,45 @@ test("does not deploy a push that touches only docs", () => {
   assert.match(stderr, /only docs/);
 });
 
+const setup = ["CLAUDE.md", ".claude/hooks/guard.sh", ".githooks/pre-push"];
+for (const path of setup) {
+  const name = path.split("/")[0];
+
+  test(`does not deploy a push that touches only ${name}`, () => {
+    const { stdout, stderr } = decide(`${name}-only`, [path, "docs/a.md"]);
+    assert.equal(stdout, "deploy=false\n");
+    assert.ok(stderr.includes(name), stderr);
+  });
+
+  test(`deploys a push that touches ${name} and the site`, () => {
+    const { stdout } = decide(`${name}-mix`, ["src/page", path]);
+    assert.equal(stdout, "deploy=true\n");
+  });
+}
+
+for (const path of [
+  "src/CLAUDE.md",
+  "CLAUDE.md.txt",
+  ".claude-old/a.sh",
+  ".githooks.sh",
+])
+  test(`deploys a push that touches ${path}, which only looks similar`, () => {
+    const { stdout } = decide(`similar/${path}`, [path]);
+    assert.equal(stdout, "deploy=true\n");
+  });
+
+test("deploys when only the setup has changed on main since", () => {
+  const { stdout } = decide("setup-since", ["src/page"], setup);
+  assert.equal(stdout, "deploy=true\n");
+});
+
+test("does not deploy when the site has changed since, before the setup did", () => {
+  const since = ["src/page", ...setup];
+  const { stdout, stderr } = decide("mix-since", ["src/page"], since);
+  assert.equal(stdout, "deploy=false\n");
+  assert.match(stderr, /main has moved on.*\n.*change src\/page\n$/);
+});
+
 test("deploys when only docs have changed on main since", () => {
   const since = ["docs/a/brief.md", "STATE.md", "README.md"];
   const { stdout } = decide("docs-since", ["src/page"], since);
