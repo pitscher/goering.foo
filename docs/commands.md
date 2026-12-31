@@ -15,7 +15,8 @@ per change   /work <what>            work note, branch, the implementer builds t
                   |                  gate, one reviewer in at most 3 rounds, pull request, CI
              you test locally        steps in the pull request; if something is off:
                   |                  /work <what you saw>
-             you squash and merge    main changes, and CI puts it on goering.foo
+             you squash and merge    main changes, and CI puts a change of the site on
+                  |                  goering.foo
                   |
              /where                  switches to main and pulls; then the next /work
 
@@ -74,7 +75,7 @@ Yours once; `STATE.md` lists what is still to do:
 
 | Rule | Enforced by |
 |---|---|
-| No secret in a commit, a commit message or a push | gitleaks in `.githooks/pre-commit`, `commit-msg` and `pre-push`; CI scans the whole history |
+| No secret in a commit, a commit message or a push | gitleaks in `.githooks/pre-commit`, `commit-msg` and `pre-push`; CI scans the whole history, for a pull request and on main |
 | No attribution lines and no link to a Claude session in commits | `attribution` in `.claude/settings.json` tells Claude not to add them; `.githooks/commit-msg` strips the lines and refuses a message with the link; `.githooks/pre-push` refuses a push whose commit messages carry either, which covers a cherry-pick, a rebase and a commit made while the hooks were not active |
 | No attribution or secret in what Claude sends to GitHub with `gh pr`, `gh issue` or `gh api` | `.claude/hooks/guard-bash.sh` reads the command and its `--body-file`. A `--body-file` it cannot read is refused. It does not read the comment of a `close`, text that a command substitution inserts, or a file that `gh api` sends. |
 | Commit subjects and pull request titles have the Conventional Commits form (`CLAUDE.md`, Git) | `.githooks/commit-msg` for every commit; `guard-bash.sh` for a title Claude gives with `gh pr create` or `gh pr edit`, where git's own forms (`Merge ...`, `Revert "..."`, `fixup! ...`) do not pass either. A title edited on GitHub is not checked. |
@@ -82,7 +83,7 @@ Yours once; `STATE.md` lists what is still to do:
 | The page is formatted, its types and content files are right, no built page holds inline code, and the tests pass | `scripts/check.sh`, on the machine and in CI. No test counts on your words or tools: your edits of `src/content/` turn it red only when a file has a mistake. Not covered: the look and the scripts of the pages, except the date function of `auto` ([`docs/tech-brief.md`](tech-brief.md), Tests and gate). |
 | Only a build that passed the gate goes live, and goering.foo serves exactly that build | The jobs `deploy` and `live` in CI, on every push to main that changes the site ([`docs/tech-brief.md`](tech-brief.md), Release) |
 | Claude does not switch the git hooks off | `guard-bash.sh` blocks `--no-verify`, `commit -n` and `core.hooksPath` set with `git config` or `-c`. Not blocked: `core.hooksPath` set through an environment variable, and an edited or removed hook file, which shows in the diff and is on the reviewer's checklist. |
-| `gh pr create` only after `scripts/check.sh` passed on the current commit with a clean tree | `guard-bash.sh`, by the stamp that `check.sh` writes; CI runs the check on every push |
+| `gh pr create` only after `scripts/check.sh` passed on the current commit with a clean tree | `guard-bash.sh`, by the stamp that `check.sh` writes; CI runs the check for every push to a pull request and to main |
 | Merging, tags, releases, deploys, force pushes, triggering workflows, GitHub secrets and repository settings are yours | `guard-bash.sh` for `git`, `gh`, `gh api` and `wrangler` commands; a deny rule in `.claude/settings.json` for `gh pr merge` typed as such. Not blocked: a repository setting changed with `gh api`. In auto mode also the rules in your Claude Code user settings, outside the repository, by any route: they hold once you have added them for this repository (Who does what), and a new machine or config directory has none. |
 | Claude does not read or edit `.dev.vars*`, `.env*` and key files | Deny rules in `.claude/settings.json` stop the Read and Edit tools and the file commands Claude Code recognises in Bash, such as `cat`. A `grep -r` or a script is not blocked: the Secrets rule in `CLAUDE.md` covers that. |
 | A file starts with a comment of at most 3 lines, and no other comment is longer unless it starts with `LONG: <reason>` | `scripts/check-comments.sh`, run by `check.sh`, for the file types it lists; not JSON, Markdown or the artboards (`*.dc.html`). Whether a comment is needed and true is for the reviewer. |
