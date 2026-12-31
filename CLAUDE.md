@@ -1,11 +1,11 @@
 # goering.foo
 
-goering.foo is the owner's domain for self-built, self-hosted dev and IT tools; every tool runs on its own subdomain. This repository holds its landing page: the entry door people bookmark to jump to the tools. GitHub Actions deploys it to Cloudflare; what is still open: `docs/product-brief.md`, Open questions.
+goering.foo is the owner's domain for self-built, self-hosted dev and IT tools; every tool runs on its own subdomain. This repository holds its landing page: the entry door people bookmark to jump to the tools. GitHub Actions deploys it to Cloudflare; what is still open: `STATE.md`, Open questions for the owner.
 
 ## Where truth lives
 
 - `docs/product-brief.md`: what goering.foo and its landing page are, and what the owner decided.
-- `docs/design-brief.md` and `docs/tech-brief.md`: how the page looks and how it is built. `/design-session` writes the first once the design is agreed; the second is written with `/grill-me` and the `researcher` before the first build (`docs/commands.md`, The loop). Where one is missing, what it would settle is open: ask, do not assume.
+- `docs/design-brief.md` and `docs/tech-brief.md`: how the page looks and how it is built. What they do not settle is open: ask, do not assume.
 - The pull request of a change: its work note and its review record. Until it is open, `/work` keeps both in `tmp/`, which is not in git.
 - `STATE.md`: where the work stands and what comes next.
 - `docs/commands.md`: the commands and the loop they form.
@@ -38,7 +38,7 @@ goering.foo is the owner's domain for self-built, self-hosted dev and IT tools; 
 - A comment is true. Whoever changes code corrects or deletes, in the same commit, every comment the change makes false, the file's header included.
 - Build the smallest solution that meets the checks of the work note.
 - Add no option, abstraction, dependency or file without a present need, and leave no dead code.
-- A change in behaviour comes with a test, except the look and the scripts of the pages: their change comes with steps for the local test (`docs/tech-brief.md`, Tests and gate).
+- A change in behaviour comes with a test, except the look and the scripts of the pages: their change comes with steps for the local test. The date function of `auto` is the one script with a test (`docs/tech-brief.md`, Tests and gate).
 - In docs, every fact has one home. Link to it instead of repeating it.
 
 ## Git
