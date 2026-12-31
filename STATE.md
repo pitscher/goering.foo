@@ -5,25 +5,23 @@
      comment. Updated is what `date '+%Y-%m-%d %H:%M'` prints, never a guess. Phase is one
      of: setup, design, tech brief, work <slug>: build | review | pr. -->
 
-Updated: 2026-12-31 11:53 by main session
-Phase: work claude-md-up-to-date: pr
-Branch: docs/claude-md-up-to-date
+Updated: 2026-12-31 12:06 by main session
+Phase: work pipeline-economics: build
+Branch: ci/pipeline-economics
 
 ## Just done
 
-- The descriptions and link previews are merged (#4): all six steps of `docs/tech-brief.md`, Order of the work, are on main.
-- `CLAUDE.md` and the two briefs are corrected; all four checks of the work note are met.
-- Review round 1 on 9950b84..520e455: FINDINGS, 0 BLOCKING, 1 REMOVE (a fact that stood in both briefs); fixed in 0feb9ac.
-- Review round 2 on 520e455..ac8eedd: PASS, no findings.
+- `CLAUDE.md` and the two briefs are up to date on main (#5).
+- The work note for a leaner CI is written, with the owner's three answers; no check is met yet.
 
 ## In progress
 
-- Work note: tmp/work-claude-md-up-to-date.md
-- Open findings: none (tmp/review-docs-claude-md-up-to-date.md)
+- Work note: tmp/work-pipeline-economics.md
+- Open findings: none (tmp/review-ci-pipeline-economics.md)
 
 ## Next
 
-- You read the diff in the pull request of `docs/claude-md-up-to-date`, merge, then `/where`; a change first: `/work <what>`.
+- `/work` step 3: dispatch the implementer with `Build it.`
 
 ## Open questions for the owner
 
