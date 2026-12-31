@@ -20,6 +20,11 @@ env:
   WRANGLER_SEND_METRICS: false
 jobs:
   check:
+    # A newer push to a pull request cancels the check of the older one. It stands at the job, as
+    # GitHub refuses it beside `queue: max`. On main the group is unique, so nothing is cancelled.
+    concurrency:
+      group: check-${{ github.event.pull_request.number || github.run_id }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
