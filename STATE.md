@@ -5,7 +5,7 @@
      comment. Updated is what `date '+%Y-%m-%d %H:%M'` prints, never a guess. Phase is one
      of: setup, design, tech brief, work <slug>: build | review | pr. -->
 
-Updated: 2026-12-31 11:50 by main session
+Updated: 2026-12-31 11:52 by main session
 Phase: work claude-md-up-to-date: review
 Branch: docs/claude-md-up-to-date
 
@@ -13,15 +13,16 @@ Branch: docs/claude-md-up-to-date
 
 - The descriptions and link previews are merged (#4): all six steps of `docs/tech-brief.md`, Order of the work, are on main.
 - `CLAUDE.md` and the two briefs are corrected; all four checks of the work note are met.
+- Review round 1 on 9950b84..520e455: FINDINGS, 0 BLOCKING, 1 REMOVE (a fact that stood in both briefs); fixed.
 
 ## In progress
 
 - Work note: tmp/work-claude-md-up-to-date.md
-- Open findings: tmp/review-docs-claude-md-up-to-date.md, Build
+- Open findings: tmp/review-docs-claude-md-up-to-date.md, Round 1
 
 ## Next
 
-- `/work` step 4: review round 1 on 9950b84..HEAD
+- `/work` step 4: review round 2 on 520e455..HEAD
 
 ## Open questions for the owner
 
