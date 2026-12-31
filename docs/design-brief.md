@@ -80,5 +80,5 @@ Confirmed by the owner on 2026-12-25; the link preview and the descriptions on 2
 
 ## Open questions
 
-- Not tested: how the effects move, and what they cost, on a real phone or in a browser other than Chrome.
+- Not tested: how the snow moves on a real phone or in a browser other than Chrome, and what the effects cost there. The fireworks work there (the owner's check, 2026-12-31).
 - Not tested: how the picture and the words of a link preview show in a real chat app or network. Google advises against a site's logo as this picture (https://developers.google.com/search/docs/appearance/google-images); what that costs in its image search is not measured.
